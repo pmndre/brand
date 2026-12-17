@@ -13,16 +13,29 @@
     "blockUnits": 240,
     "gapUnits": 40,
     "pitchUnits": 280,
-    "wordmarkViewBox": "0 0 3280 800",
-    "wordmarkShapes": 15,
-    "markViewBox": "0 0 800 800",
-    "markShapes": 4,
-    "compactChevronMaxPx": 24,
-    "secondaryBlockOpacity": 0.33,
+    "pineMark": {
+      "role": "canonical Pine product brand mark (solid top-right chevron)",
+      "path": "M560 0H280V240H560V520H800V0H560Z",
+      "gridViewBox": "0 0 800 800",
+      "centeredViewBox": "280 0 520 520",
+      "shapes": 1
+    },
+    "pineWordmark": {
+      "role": "full PINE pixel wordmark (hero / large display)",
+      "viewBox": "0 0 3280 800",
+      "shapes": 15,
+      "secondaryBlockOpacity": 0.33
+    },
+    "pmndreMark": {
+      "role": "Poimandre (pmndre) organization 4-shape pixel P mark",
+      "viewBox": "0 0 800 800",
+      "shapes": 4,
+      "secondaryBlockOpacity": 0.33
+    },
     "rules": [
       "strict right angles only (zero border-radius, blur, or glow)",
-      "preserve all pixel blocks and negative-space channels (zero vertical pixel-row clipping on static frames)",
-      "reserve simplified 1-path chevron strictly for <= 24px compact UI chrome"
+      "use pineMark (solid chevron) for Pine compact/standalone emblems (outros, app icons, badges) — not pmndreMark",
+      "preserve all 15 pixel blocks and negative-space channels on pineWordmark (zero vertical pixel-row clipping on static frames)"
     ]
   },
   "grid": {
