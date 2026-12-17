@@ -1,0 +1,420 @@
+{
+  "$description": "Pine brand design tokens — light mode (W3C DTCG 2025.10, Figma Variables native compatible)",
+  "color": {
+    "$description": "Pine brand palette (light mode)",
+    "bg": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.929412,
+          0.929412,
+          0.921569
+        ],
+        "alpha": 1,
+        "hex": "#ededeb"
+      },
+      "$description": "Primary canvas ground",
+      "$extensions": {
+        "com.figma.codeSyntax": {
+          "WEB": "var(--bg)"
+        }
+      }
+    },
+    "sunk": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.886275,
+          0.886275,
+          0.87451
+        ],
+        "alpha": 1,
+        "hex": "#e2e2df"
+      },
+      "$description": "Recessed surface below ground",
+      "$extensions": {
+        "com.figma.codeSyntax": {
+          "WEB": "var(--sunk)"
+        }
+      }
+    },
+    "surface": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.886275,
+          0.886275,
+          0.87451
+        ],
+        "alpha": 1,
+        "hex": "#e2e2df"
+      },
+      "$description": "Default elevated card surface",
+      "$extensions": {
+        "com.figma.codeSyntax": {
+          "WEB": "var(--surface)"
+        }
+      }
+    },
+    "raised": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.843137,
+          0.843137,
+          0.827451
+        ],
+        "alpha": 1,
+        "hex": "#d7d7d3"
+      },
+      "$description": "Raised control or header surface",
+      "$extensions": {
+        "com.figma.codeSyntax": {
+          "WEB": "var(--raised)"
+        }
+      }
+    },
+    "text": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.090196,
+          0.098039,
+          0.133333
+        ],
+        "alpha": 1,
+        "hex": "#171922"
+      },
+      "$description": "Primary foreground ink",
+      "$extensions": {
+        "com.figma.codeSyntax": {
+          "WEB": "var(--text)"
+        }
+      }
+    },
+    "dim": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.313725,
+          0.337255,
+          0.419608
+        ],
+        "alpha": 1,
+        "hex": "#50566b"
+      },
+      "$description": "Secondary muted ink",
+      "$extensions": {
+        "com.figma.codeSyntax": {
+          "WEB": "var(--dim)"
+        }
+      }
+    },
+    "faint": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.439216,
+          0.462745,
+          0.584314
+        ],
+        "alpha": 1,
+        "hex": "#707695"
+      },
+      "$description": "Tertiary metadata and caption ink",
+      "$extensions": {
+        "com.figma.codeSyntax": {
+          "WEB": "var(--faint)"
+        }
+      }
+    },
+    "line": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.090196,
+          0.098039,
+          0.133333
+        ],
+        "alpha": 0.14,
+        "hex": "#171922"
+      },
+      "$description": "1px hairline structural rule",
+      "$extensions": {
+        "com.figma.codeSyntax": {
+          "WEB": "var(--line)"
+        }
+      }
+    },
+    "guide": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.090196,
+          0.098039,
+          0.133333
+        ],
+        "alpha": 0.055,
+        "hex": "#171922"
+      },
+      "$description": "1px Swiss column grid guide",
+      "$extensions": {
+        "com.figma.codeSyntax": {
+          "WEB": "var(--guide)"
+        }
+      }
+    },
+    "hatch-line": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.090196,
+          0.098039,
+          0.133333
+        ],
+        "alpha": 0.12,
+        "hex": "#171922"
+      },
+      "$description": "45-degree dry architectural hatch stroke",
+      "$extensions": {
+        "com.figma.codeSyntax": {
+          "WEB": "var(--hatch-line)"
+        }
+      }
+    },
+    "brand": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.078431,
+          0.588235,
+          0.486275
+        ],
+        "alpha": 1,
+        "hex": "#14967c"
+      },
+      "$description": "Primary Pine mint accent",
+      "$extensions": {
+        "com.figma.codeSyntax": {
+          "WEB": "var(--brand)"
+        }
+      }
+    },
+    "on-brand": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.929412,
+          0.929412,
+          0.921569
+        ],
+        "alpha": 1,
+        "hex": "#ededeb"
+      },
+      "$description": "Foreground ink on brand fill",
+      "$extensions": {
+        "com.figma.codeSyntax": {
+          "WEB": "var(--on-brand)"
+        }
+      }
+    },
+    "info": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.176471,
+          0.431373,
+          0.639216
+        ],
+        "alpha": 1,
+        "hex": "#2d6ea3"
+      },
+      "$description": "Informational accent",
+      "$extensions": {
+        "com.figma.codeSyntax": {
+          "WEB": "var(--info)"
+        }
+      }
+    },
+    "plan": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.105882,
+          0.494118,
+          0.658824
+        ],
+        "alpha": 1,
+        "hex": "#1b7ea8"
+      },
+      "$description": "Plan / secondary cyan accent",
+      "$extensions": {
+        "com.figma.codeSyntax": {
+          "WEB": "var(--plan)"
+        }
+      }
+    },
+    "warn": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.54902,
+          0.45098,
+          0
+        ],
+        "alpha": 1,
+        "hex": "#8c7300"
+      },
+      "$description": "Warning accent",
+      "$extensions": {
+        "com.figma.codeSyntax": {
+          "WEB": "var(--warn)"
+        }
+      }
+    },
+    "bad": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.698039,
+          0.258824,
+          0.47451
+        ],
+        "alpha": 1,
+        "hex": "#b24279"
+      },
+      "$description": "Error / destructive accent",
+      "$extensions": {
+        "com.figma.codeSyntax": {
+          "WEB": "var(--bad)"
+        }
+      }
+    },
+    "merged": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.431373,
+          0.294118,
+          0.760784
+        ],
+        "alpha": 1,
+        "hex": "#6e4bc2"
+      },
+      "$description": "Merged / violet accent",
+      "$extensions": {
+        "com.figma.codeSyntax": {
+          "WEB": "var(--merged)"
+        }
+      }
+    }
+  },
+  "grid": {
+    "$description": "Swiss 8px grid and landscape layout rhythm",
+    "unit": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$description": "Base 8px vertical rhythm unit",
+      "$extensions": {
+        "com.figma.codeSyntax": {
+          "WEB": "var(--u)"
+        }
+      }
+    },
+    "padding": {
+      "$type": "dimension",
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      },
+      "$description": "Landscape outer frame margin",
+      "$extensions": {
+        "com.figma.codeSyntax": {
+          "WEB": "var(--p)"
+        }
+      }
+    },
+    "gutter": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      },
+      "$description": "Landscape column gutter",
+      "$extensions": {
+        "com.figma.codeSyntax": {
+          "WEB": "var(--g)"
+        }
+      }
+    },
+    "columns": {
+      "$type": "number",
+      "$value": 12,
+      "$description": "Landscape Swiss column count",
+      "$extensions": {
+        "com.figma.codeSyntax": {
+          "WEB": "var(--cols)"
+        }
+      }
+    }
+  },
+  "font": {
+    "$description": "Primary typography families (single font name for Figma Variables compatibility)",
+    "sans": {
+      "$type": "fontFamily",
+      "$value": "Archivo",
+      "$description": "Variable geometric sans-serif family",
+      "$extensions": {
+        "com.figma.codeSyntax": {
+          "WEB": "var(--sans)"
+        }
+      }
+    },
+    "mono": {
+      "$type": "fontFamily",
+      "$value": "JetBrains Mono",
+      "$description": "Monospace metadata and code family",
+      "$extensions": {
+        "com.figma.codeSyntax": {
+          "WEB": "var(--mono)"
+        }
+      }
+    }
+  },
+  "motion": {
+    "$description": "Pure optical cross-fade motion timing",
+    "fade": {
+      "$type": "duration",
+      "$value": {
+        "value": 0.42,
+        "unit": "s"
+      },
+      "$description": "Default quiet optical cross-fade duration",
+      "$extensions": {
+        "com.figma.codeSyntax": {
+          "WEB": "var(--motion-fade)"
+        }
+      }
+    }
+  }
+}

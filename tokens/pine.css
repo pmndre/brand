@@ -3,6 +3,7 @@
  * - Color architecture: official `pmndre` theme (pmndre/pine)
  * - Strictly zero gradients: flat fills, 1px column guides, hairline rules, dry 45° hatches
  * - Compatible with Pine Design pane live Tokens editor (:root custom properties)
+ * - Generated from tokens/pine.json via scripts/build-tokens.mjs
  */
 
 @font-face {
