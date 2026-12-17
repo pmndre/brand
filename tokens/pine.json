@@ -14,12 +14,15 @@
     "gapUnits": 40,
     "pitchUnits": 280,
     "wordmarkViewBox": "0 0 3280 800",
+    "wordmarkShapes": 15,
     "markViewBox": "0 0 800 800",
+    "markShapes": 4,
+    "compactChevronMaxPx": 24,
     "secondaryBlockOpacity": 0.33,
     "rules": [
       "strict right angles only (zero border-radius, blur, or glow)",
-      "preserve negative-space channels between square blocks",
-      "intentional straight architectural edge-cropping is allowed"
+      "preserve all pixel blocks and negative-space channels (zero vertical pixel-row clipping on static frames)",
+      "reserve simplified 1-path chevron strictly for <= 24px compact UI chrome"
     ]
   },
   "grid": {
@@ -95,7 +98,27 @@
     "repository": "https://github.com/abernier/material-theme-builder",
     "defaultScheme": "tonalSpot",
     "achromaticScheme": "neutral",
+    "colorMatch": false,
     "defaultContrast": 0.25,
+    "desktopContrast": 0,
+    "baselineInputs": {
+      "source": "#5de4c7",
+      "neutral": "#1b1e28",
+      "neutralVariant": "#767c9d",
+      "customColors": [
+        { "name": "warn", "hex": "#c48814", "blend": false },
+        { "name": "info", "hex": "#2a6fc0", "blend": false },
+        { "name": "plan", "hex": "#7c4fd0", "blend": false }
+      ]
+    },
+    "imageExtraction": {
+      "engine": "@material/material-color-utilities",
+      "quantizer": "QuantizerCelebi (maxColors=128)",
+      "scorer": "Score.score (two-pass with filter:false fallback for C < 5 surfaces)",
+      "neutralRole": "highest-population cluster in HCT tone [45, 92]",
+      "neutralVariantRole": "secondary ranked cluster >= 25deg away (C >= 8) or Blend.harmonize(#767c9d, source)",
+      "achromaticSource": "Blend.harmonize(#5de4c7, primary) when C < 10"
+    },
     "brandModes": {
       "harmonized": "derive --brand from M3 primary (default)",
       "locked": { "dark": "#5de4c7", "light": "#00765e" }
@@ -106,7 +129,7 @@
         "bg": "surface-container-low",
         "surface": "surface-container",
         "raised": "surface-container-high",
-        "line": "surface-container-highest",
+        "line": "surface-container-high",
         "text": "on-surface",
         "dim": "on-surface-variant",
         "faint": "outline"
@@ -116,7 +139,7 @@
         "surface": "surface-container-high",
         "sunk": "surface-container-highest",
         "raised": "surface-dim",
-        "line": "outline-variant",
+        "line": "surface-container-highest",
         "text": "on-surface",
         "dim": "on-surface-variant",
         "faint": "outline"
