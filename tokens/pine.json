@@ -78,5 +78,22 @@
   "motion": {
     "transition": "fade",
     "fadeSec": 0.42
+  },
+  "videoTypography": {
+    "referenceSide": "min(width, height)",
+    "scaleRatioOfShortSide": {
+      "T0_index": 0.34,
+      "T1_display": 0.142,
+      "T2_headline": 0.102,
+      "T3_subtitle": 0.044,
+      "T4_meta_floor": 0.035
+    },
+    "safeAreas": {
+      "landscape_16x9": { "inlinePct": 5, "blockPct": 5.5, "standard": "SMPTE / EBU R95 90% title-safe" },
+      "square_1x1_feed_4x5": { "inlinePct": 6, "blockPct": 6 },
+      "vertical_9x16": { "topPct": 11.5, "bottomPct": 22, "leftPct": 6, "rightPct": 12, "standard": "Universal vertical social organic box" }
+    },
+    "readingSpeedWordsPerSec": 3.0,
+    "maxLinesPerBlock": 2
   }
 }

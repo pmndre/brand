@@ -19,6 +19,15 @@ This repository holds **generic brand primitives only** (tokens, fonts, logos, g
     - Body: `400`, `100%`, line-height `1.45`
   - **JetBrains Mono** variable (`fonts/jetbrains-mono.woff2`, weight `100–800`): metadata, kickers, indices, uppercase `0.06em` tracking.
 - **Motion grammar**: quiet, pure cross-fade (`fade`, `0.42s`). Avoid zooms, bounces, wipes, or synthetic glow effects.
+- **Video & motion typography (SOTA broadcast & mobile-feed readability)**:
+  - Anchor all type sizes to the **short side** `S = min(width, height)` (`720px` at 720p, `1080px` at 1080p / 1:1 / 4:5 / 9:16) — never reuse web `11–15px` sizes in video:
+    - `T0` Monumental index: `0.34 × S` (`Archivo 900`, `62%`)
+    - `T1` Impact / version display: `0.142 × S` (`Archivo 820`, `125%`)
+    - `T2` Headline: `0.102 × S` (`Archivo 800`, `112%`, max 2 lines)
+    - `T3` Supporting copy: `0.044 × S` (`Archivo 400`, `1.32` lh, max 2 lines)
+    - `T4` Kicker / metadata floor: `>= 0.035 × S` (`>= 25px` at 720p, `>= 38px` at 1080p — `JetBrains Mono 500`, max 2 metadata slots per strip so text stays legible on phones at arm's length)
+  - Respect **title-safe areas**: `90%` box (`5%` inline / `5.5%` block) in `16:9` landscape; `6%` uniform margins in `1:1` and `4:5`; universal vertical organic box (`top 11.5%`, `bottom 22%`, `left 6%`, `right 12%`) in `9:16` to clear mobile social UI overlays.
+  - Budget card copy at `~3 words/second` (`0.6s` eye acquisition + `0.33s/word`).
 
 ## Repository layout
 
