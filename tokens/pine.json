@@ -3,10 +3,25 @@
   "organization": "pmndre",
   "principles": [
     "zero-gradients",
+    "pixel-square-logo-negative-space",
     "swiss-grid-8px-rhythm",
     "pure-cross-fade-motion",
     "dual-polarity-dark-and-light"
   ],
+  "logo": {
+    "construction": "strict-square-pixel-grid",
+    "blockUnits": 240,
+    "gapUnits": 40,
+    "pitchUnits": 280,
+    "wordmarkViewBox": "0 0 3280 800",
+    "markViewBox": "0 0 800 800",
+    "secondaryBlockOpacity": 0.33,
+    "rules": [
+      "strict right angles only (zero border-radius, blur, or glow)",
+      "preserve negative-space channels between square blocks",
+      "intentional straight architectural edge-cropping is allowed"
+    ]
+  },
   "grid": {
     "unitPx": 8,
     "landscape": { "columns": 12, "paddingPx": 32, "gutterPx": 24 },
