@@ -52,8 +52,10 @@ This repository holds **generic brand primitives only** (tokens, fonts, logos, g
 
 ## Repository layout
 
-- `tokens/pine.css` — CSS custom properties (`:root` / `[data-theme="dark"]` & `[data-theme="light"]`), compatible with Pine Design's live **Tokens** editor.
-- `tokens/pine.json` — machine-readable token registry (grid, typography, dark/light palettes, motion grammar).
+- `tokens/pine.css` — CSS custom properties (`:root` / `[data-theme="dark"]` & `[data-theme="light"]`), compatible with Pine Design's live **Tokens** editor (generated from `tokens/pine.json`).
+- `tokens/pine.dark.tokens.json` & `tokens/pine.light.tokens.json` — **W3C Design Tokens (DTCG 2025.10)** mode files, directly importable into **Figma Variables** (drag both files into a new Variables collection to create `dark` + `light` modes with `com.figma.codeSyntax` Web CSS variables), **Tokens Studio**, **Style Dictionary**, and **Pine Design**.
+- `tokens/pine.json` — single source of truth for brand tokens and algorithmic specs (grid, typography, dark/light palettes, `material-theme-builder` declination, motion grammar, video typography).
+- `scripts/build-tokens.mjs` — zero-dependency generator & W3C DTCG 2025.10 validator (`node scripts/build-tokens.mjs --check` to verify sync).
 - `fonts/` — local variable `.woff2` files (`archivo.woff2`, `jetbrains-mono.woff2`) for offline use.
 - `logos/` — canonical **Pine** marks (`pine-mark-{dark,light}.svg` `800×800`, optically centered `pine-mark-centered-{dark,light}.svg` `520×520`), official **PINE** pixel wordmarks (`pine-wordmark-{dark,light}.svg`, `3280×800`, all 15 shapes), and **`pmndre`** (Poimandre) 4-shape pixel `P` marks (`pmndre-mark-{dark,light}.svg`, `800×800`) for dark and light grounds.
 - `design-system/pine-brand.html` — standalone Pine Design artboard (`<meta name="pine-artboard">`) previewing the full generic brand sheet (Dark & Light).
