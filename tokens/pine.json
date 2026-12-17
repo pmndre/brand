@@ -115,9 +115,26 @@
       "engine": "@material/material-color-utilities",
       "quantizer": "QuantizerCelebi (maxColors=128)",
       "scorer": "Score.score (two-pass with filter:false fallback for C < 5 surfaces)",
-      "neutralRole": "highest-population cluster in HCT tone [45, 92]",
+      "neutralRole": "highest-population cluster in HCT tone [45, 92] within <= 25deg HCT hue of source (or C < 10); curated presets stay <= 12deg",
       "neutralVariantRole": "secondary ranked cluster >= 25deg away (C >= 8) or Blend.harmonize(#767c9d, source)",
       "achromaticSource": "Blend.harmonize(#5de4c7, primary) when C < 10"
+    },
+    "harmonyModes": {
+      "space": "Google MCU perceptual HCT",
+      "default": "auto",
+      "autoArbitration": {
+        "achromatic": "C < 10 -> aligned",
+        "mineral": "10 <= C < 42 -> expressive (M3 H+240deg counterpoint accent on studio ground)",
+        "vivid": "C >= 42 -> analogous (+30deg)"
+      },
+      "modes": ["aligned", "analogous", "expressive", "split-complementary", "complementary", "complementary-full", "triadic"]
+    },
+    "polarityAuto": {
+      "rule": "polarity-contrast / double-inversion against peripheral studio backdrop luminance",
+      "thresholdY": 128,
+      "brightBackdrop": "Y >= 128 -> dark (contrasts bright studio wall and matches dominant dark app UI)",
+      "darkBackdrop": "Y < 128 -> light (contrasts dark studio wall and matches dominant light app UI)",
+      "baseline": "dark"
     },
     "brandModes": {
       "harmonized": "derive --brand from M3 primary (default)",
