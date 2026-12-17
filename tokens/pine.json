@@ -90,9 +90,50 @@
       "merged": "#6e4bc2"
     }
   },
+  "paletteDeclination": {
+    "generator": "material-theme-builder",
+    "repository": "https://github.com/abernier/material-theme-builder",
+    "defaultScheme": "tonalSpot",
+    "achromaticScheme": "neutral",
+    "defaultContrast": 0.25,
+    "brandModes": {
+      "harmonized": "derive --brand from M3 primary (default)",
+      "locked": { "dark": "#5de4c7", "light": "#00765e" }
+    },
+    "surfaceMapping": {
+      "dark": {
+        "sunk": "surface",
+        "bg": "surface-container-low",
+        "surface": "surface-container",
+        "raised": "surface-container-high",
+        "line": "surface-container-highest",
+        "text": "on-surface",
+        "dim": "on-surface-variant",
+        "faint": "outline"
+      },
+      "light": {
+        "bg": "surface-container",
+        "surface": "surface-container-high",
+        "sunk": "surface-container-highest",
+        "raised": "surface-dim",
+        "line": "outline-variant",
+        "text": "on-surface",
+        "dim": "on-surface-variant",
+        "faint": "outline"
+      }
+    }
+  },
   "motion": {
     "transition": "fade",
-    "fadeSec": 0.42
+    "fadeSec": 0.42,
+    "presets": {
+      "fade": { "durationSec": 0.42, "role": "default quiet optical cross-fade" },
+      "dip": { "durationSec": 0.42, "role": "dip through dark/light ground without ghosting" },
+      "pixel": { "durationSec": 0.42, "role": "square-block dissolve echoing 240x240 pixel grid" },
+      "wipe": { "durationSec": 0.36, "role": "razor-straight horizontal Swiss rule wipe" },
+      "cover": { "durationSec": 0.36, "role": "flat editorial plate slide" },
+      "cut": { "durationSec": 0, "role": "dry brutalist hard cut" }
+    }
   },
   "videoTypography": {
     "referenceSide": "min(width, height)",

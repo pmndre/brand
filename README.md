@@ -12,6 +12,12 @@ This repository holds **generic brand primitives only** (tokens, fonts, logos, g
 - **Dual polarity (Dark & Light)**:
   - **Dark (`[data-theme="dark"]`)**: official `pmndre` surfaces (`--bg #1b1e28`, `--sunk #171922`, `--surface #1e212c`, `--raised #232633`, `--line #2b2e3c`), ink (`--text #d4e0ec`, `--dim #9ca2c2`, `--faint #707695`), and mint accent (`--brand #5de4c7`).
   - **Light (`[data-theme="light"]`)**: editorial paper surfaces (`--bg #ededeb`, `--sunk #e2e2df`, `--raised #d7d7d3`), dark slate ink (`--text #171922`, `--dim #50566b`, `--faint #707695`), and contrast-checked mint (`--brand #14967c`).
+- **Adaptive palette declination (`material-theme-builder`)**: when declining the `pmndre` identity around an external dominant hue seed (e.g. an exhibition theme, campaign environment, or seasonal surface), derive balanced Dark & Light palettes via [`abernier/material-theme-builder`](https://github.com/abernier/material-theme-builder) using:
+  - **Scheme**: `tonalSpot` for chromatic seeds (`neutral` for achromatic/concrete seeds), `contrast = 0.25` (guarantees WCAG AA/AAA readability across both polarities, including `--faint` on Light paper).
+  - **1-step `surfaceContainer` tonal shift** so declined grounds match `pmndre`'s quiet low-glare luminance instead of pure black or pure white:
+    - **Dark**: `--sunk = surface (T6)`, `--bg = surfaceContainerLow (T10)`, `--surface = surfaceContainer (T12)`, `--raised = surfaceContainerHigh (T17)`, `--line = surfaceContainerHighest (T22)`, `--text = onSurface`, `--dim = onSurfaceVariant`, `--faint = outline`.
+    - **Light**: `--bg = surfaceContainer (T94)`, `--surface = surfaceContainerHigh (T92)`, `--sunk = surfaceContainerHighest (T90)`, `--raised = surfaceDim (T87)`, `--line = outlineVariant`, `--text = onSurface`, `--dim = onSurfaceVariant`, `--faint = outline`.
+  - **Brand accent polarity (`brandMode`)**: `harmonized` (default — uses the derived `primary` accent tuned to the seed) or `locked` (keeps canonical Pine mint `#5de4c7` on Dark / AA-safe `#00765e` on Light).
 - **Typography**:
   - **Archivo** variable (`fonts/archivo.woff2`, weight `100–900`, stretch `62%–125%`):
     - Wide display: `820`, `125%`, `-0.045em`, uppercase, line-height `0.86`
@@ -19,7 +25,13 @@ This repository holds **generic brand primitives only** (tokens, fonts, logos, g
     - Condensed display: `900`, `62%`, `-0.02em`, line-height `0.74`
     - Body: `400`, `100%`, line-height `1.45`
   - **JetBrains Mono** variable (`fonts/jetbrains-mono.woff2`, weight `100–800`): metadata, kickers, indices, uppercase `0.06em` tracking.
-- **Motion grammar**: quiet, pure cross-fade (`fade`, `0.42s`). Avoid zooms, bounces, wipes, or synthetic glow effects.
+- **Motion grammar**: quiet, zero-gimmick transitions aligned with flat architectural geometry (no synthetic glows, blurs, zooms, or elastic bounces):
+  - `fade` (`0.42s`, **default**): pure optical cross-fade
+  - `dip` (`0.42s`): dip through dark/light ground (eliminates cross-dissolve ghosting over high-contrast imagery)
+  - `pixel` (`0.42s`): square-block pixel dissolve echoing the `240×240` pixel-square logo grid
+  - `wipe` (`0.36s`): razor-straight horizontal Swiss rule wipe
+  - `cover` (`0.36s`): flat editorial plate slide
+  - `cut` (`0s`): dry brutalist hard cut
 - **Video & motion typography (SOTA broadcast & mobile-feed readability)**:
   - Anchor all type sizes to the **short side** `S = min(width, height)` (`720px` at 720p, `1080px` at 1080p / 1:1 / 4:5 / 9:16) — never reuse web `11–15px` sizes in video:
     - `T0` Monumental index: `0.34 × S` (`Archivo 900`, `62%`)
