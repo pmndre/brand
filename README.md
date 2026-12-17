@@ -28,6 +28,7 @@ This repository holds **generic brand primitives only** (tokens, fonts, logos, g
     - `T3` Supporting copy: `0.044 × S` (`Archivo 400`, `1.32` lh, max 2 lines)
     - `T4` Kicker / metadata floor: `>= 0.035 × S` (`>= 25px` at 720p, `>= 38px` at 1080p — `JetBrains Mono 500`, max 2 metadata slots per strip so text stays legible on phones at arm's length)
   - Respect **title-safe areas**: `90%` box (`5%` inline / `5.5%` block) in `16:9` landscape; `6%` uniform margins in `1:1` and `4:5`; universal vertical organic box (`top 11.5%`, `bottom 22%`, `left 6%`, `right 12%`) in `9:16` to clear mobile social UI overlays.
+  - **Subtractive avant-garde minimalism**: omit headers, footers, decorative icons, and redundant paragraphs on motion title cards — let generous negative space, crisp typography, one hairline rule, and the pixel-square logo carry the frame.
   - Budget card copy at `~3 words/second` (`0.6s` eye acquisition + `0.33s/word`).
 
 ## Repository layout
