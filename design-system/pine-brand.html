@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="pine-artboard" content="1280x960" data-label="Pine Brand System (Dark & Light)" />
+  <title>Pine Brand System — pmndre/brand</title>
+  <link rel="stylesheet" href="../tokens/pine.css" />
+  <style id="pine-tokens">
+    :root {
+      --u: 8px;
+      --p: 32px;
+      --g: 24px;
+      --bg: #1b1e28;
+      --sunk: #171922;
+      --surface: #1e212c;
+      --text: #d4e0ec;
+      --dim: #9ca2c2;
+      --faint: #707695;
+      --line: #2b2e3c;
+      --brand: #5de4c7;
+      --info: #add7ff;
+      --plan: #89ddff;
+      --warn: #fffac2;
+      --bad: #d0679d;
+      --merged: #b794f4;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1280px;
+      height: 960px;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font: 400 14px/1.45 var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .sheet {
+      position: relative;
+      width: 1280px;
+      height: 960px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      isolation: isolate;
+    }
+
+    .g {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--g);
+      padding-inline: var(--p);
+    }
+    .guides {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+    .guides > i { box-shadow: inset 1px 0 0 var(--guide), inset -1px 0 0 var(--guide); }
+
+    .meta {
+      align-items: center;
+      height: calc(var(--u) * 6);
+      font: 500 11px/1 var(--mono);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--faint);
+    }
+    .meta.top > span { height: 100%; display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+    .meta.bot > span { height: 100%; display: flex; align-items: center; border-top: 1px solid var(--line); }
+    .r { justify-content: flex-end; }
+
+    .body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--u) * 4);
+      padding-block: calc(var(--u) * 4);
+    }
+
+    .sec-head {
+      font: 500 11px/1 var(--mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--brand);
+      margin-bottom: calc(var(--u) * 1.5);
+    }
+
+    .type-wide {
+      font: 820 56px/0.86 var(--sans);
+      font-stretch: 125%;
+      text-transform: uppercase;
+      letter-spacing: -0.045em;
+    }
+    .type-h1 {
+      font: 800 34px/0.92 var(--sans);
+      font-stretch: 112%;
+      text-transform: uppercase;
+      letter-spacing: -0.03em;
+    }
+    .type-cond {
+      font: 900 84px/0.74 var(--sans);
+      font-stretch: 62%;
+      letter-spacing: -0.02em;
+      color: var(--brand);
+    }
+    .type-mono {
+      font: 500 12px/1.6 var(--mono);
+      color: var(--dim);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .hatch {
+      height: calc(var(--u) * 3);
+      background: repeating-linear-gradient(-45deg, var(--hatch-line) 0 1.5px, transparent 1.5px 7px);
+      border-bottom: 1px solid var(--line);
+      position: relative;
+    }
+    .hatch::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      width: 28%;
+      height: 2px;
+      background: var(--brand);
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      padding: calc(var(--u) * 3);
+      background: var(--sunk);
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--u) * 2.5);
+    }
+    .panel.light {
+      background: #ededeb;
+      color: #171922;
+      border-color: rgba(23, 25, 34, 0.14);
+    }
+
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: calc(var(--u) * 1.5);
+    }
+    .sw { display: flex; flex-direction: column; gap: 6px; }
+    .sw i {
+      display: block;
+      height: 36px;
+      border: 1px solid rgba(128, 134, 160, 0.25);
+    }
+    .sw b { font: 500 10px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.04em; }
+    .sw span { font: 400 10px/1 var(--mono); opacity: 0.65; }
+
+    .logo-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: calc(var(--u) * 2);
+      border-top: 1px solid currentColor;
+      border-top-color: rgba(128, 134, 160, 0.22);
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="guides g" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+    <header class="g meta top">
+      <span style="grid-column: 1 / 5;">pmndre / brand</span>
+      <span style="grid-column: 5 / 9;">pine design system · dark &amp; light</span>
+      <span class="r" style="grid-column: 9 / 13;">zero gradients · 8px grid</span>
+    </header>
+
+    <main class="body">
+      <section class="g" style="align-items: end;">
+        <div style="grid-column: 1 / 7;">
+          <div class="sec-head">01 — Typography (Archivo Variable + JetBrains Mono)</div>
+          <div class="type-wide">PINE BRAND</div>
+          <div class="type-h1" style="margin-top: 12px;">SWISS GRID · FLAT FILLS</div>
+        </div>
+        <div style="grid-column: 7 / 10; display: flex; align-items: baseline; gap: 20px;">
+          <div class="type-cond">62%</div>
+          <div class="type-mono">archivo 900<br/>stretch 62%<br/>lh 0.74</div>
+        </div>
+        <div style="grid-column: 10 / 13;">
+          <div class="sec-head">02 — Rule &amp; Hatch</div>
+          <div class="hatch"></div>
+          <div class="type-mono" style="margin-top: 10px;">12 / 6 / 4 cols · --u 8px<br/>fade 0.42s · zero gradient</div>
+        </div>
+      </section>
+
+      <section class="g" style="flex: 1;">
+        <div class="panel" style="grid-column: 1 / 7;">
+          <div class="sec-head" style="margin: 0;">03 — Dark Polarity ([data-theme="dark"])</div>
+          <div class="swatches">
+            <div class="sw"><i style="background:#1b1e28"></i><b>--bg</b><span>#1b1e28</span></div>
+            <div class="sw"><i style="background:#171922"></i><b>--sunk</b><span>#171922</span></div>
+            <div class="sw"><i style="background:#1e212c"></i><b>--surface</b><span>#1e212c</span></div>
+            <div class="sw"><i style="background:#d4e0ec"></i><b>--text</b><span>#d4e0ec</span></div>
+            <div class="sw"><i style="background:#9ca2c2"></i><b>--dim</b><span>#9ca2c2</span></div>
+            <div class="sw"><i style="background:#5de4c7"></i><b>--brand</b><span>#5de4c7</span></div>
+          </div>
+          <div class="swatches">
+            <div class="sw"><i style="background:#2b2e3c"></i><b>--line</b><span>#2b2e3c</span></div>
+            <div class="sw"><i style="background:#add7ff"></i><b>--info</b><span>#add7ff</span></div>
+            <div class="sw"><i style="background:#89ddff"></i><b>--plan</b><span>#89ddff</span></div>
+            <div class="sw"><i style="background:#fffac2"></i><b>--warn</b><span>#fffac2</span></div>
+            <div class="sw"><i style="background:#d0679d"></i><b>--bad</b><span>#d0679d</span></div>
+            <div class="sw"><i style="background:#b794f4"></i><b>--merged</b><span>#b794f4</span></div>
+          </div>
+          <div class="logo-row" style="margin-top: auto;">
+            <img src="../logos/pine-wordmark-dark.svg" alt="PINE dark" style="height: 44px; width: auto;" />
+            <img src="../logos/pine-mark-dark.svg" alt="Pine mark dark" style="height: 32px; width: 32px;" />
+          </div>
+        </div>
+
+        <div class="panel light" style="grid-column: 7 / 13;">
+          <div class="sec-head" style="margin: 0; color: #14967c;">04 — Light Polarity ([data-theme="light"])</div>
+          <div class="swatches">
+            <div class="sw"><i style="background:#ededeb"></i><b>--bg</b><span>#ededeb</span></div>
+            <div class="sw"><i style="background:#e2e2df"></i><b>--sunk</b><span>#e2e2df</span></div>
+            <div class="sw"><i style="background:#d7d7d3"></i><b>--raised</b><span>#d7d7d3</span></div>
+            <div class="sw"><i style="background:#171922"></i><b>--text</b><span>#171922</span></div>
+            <div class="sw"><i style="background:#50566b"></i><b>--dim</b><span>#50566b</span></div>
+            <div class="sw"><i style="background:#14967c"></i><b>--brand</b><span>#14967c</span></div>
+          </div>
+          <div class="swatches">
+            <div class="sw"><i style="background:rgba(23,25,34,0.14)"></i><b>--line</b><span>14% ink</span></div>
+            <div class="sw"><i style="background:#2d6ea3"></i><b>--info</b><span>#2d6ea3</span></div>
+            <div class="sw"><i style="background:#1b7ea8"></i><b>--plan</b><span>#1b7ea8</span></div>
+            <div class="sw"><i style="background:#8c7300"></i><b>--warn</b><span>#8c7300</span></div>
+            <div class="sw"><i style="background:#b24279"></i><b>--bad</b><span>#b24279</span></div>
+            <div class="sw"><i style="background:#6e4bc2"></i><b>--merged</b><span>#6e4bc2</span></div>
+          </div>
+          <div class="logo-row" style="margin-top: auto;">
+            <img src="../logos/pine-wordmark-light.svg" alt="PINE light" style="height: 44px; width: auto;" />
+            <img src="../logos/pine-mark-light.svg" alt="Pine mark light" style="height: 32px; width: 32px;" />
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="g meta bot">
+      <span style="grid-column: 1 / 5;">github.com/pmndre/brand</span>
+      <span style="grid-column: 5 / 9;">tokens/pine.css · tokens/pine.json</span>
+      <span class="r" style="grid-column: 9 / 13;">mit · poimandre</span>
+    </footer>
+  </div>
+</body>
+</html>

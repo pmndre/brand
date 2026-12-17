@@ -1,0 +1,82 @@
+{
+  "name": "pine",
+  "organization": "pmndre",
+  "principles": [
+    "zero-gradients",
+    "swiss-grid-8px-rhythm",
+    "pure-cross-fade-motion",
+    "dual-polarity-dark-and-light"
+  ],
+  "grid": {
+    "unitPx": 8,
+    "landscape": { "columns": 12, "paddingPx": 32, "gutterPx": 24 },
+    "tablet": { "columns": 6, "paddingPx": 24, "gutterPx": 16 },
+    "mobile": { "columns": 4, "paddingPx": 16, "gutterPx": 16 }
+  },
+  "typography": {
+    "sans": {
+      "family": "Archivo",
+      "file": "fonts/archivo.woff2",
+      "weights": [100, 900],
+      "stretch": ["62%", "125%"],
+      "roles": {
+        "wide": { "weight": 820, "stretch": "125%", "letterSpacing": "-0.045em", "lineHeight": 0.86, "transform": "uppercase" },
+        "h1": { "weight": 800, "stretch": "112%", "letterSpacing": "-0.03em", "lineHeight": 0.92, "transform": "uppercase" },
+        "condensed": { "weight": 900, "stretch": "62%", "letterSpacing": "-0.02em", "lineHeight": 0.74 },
+        "body": { "weight": 400, "stretch": "100%", "lineHeight": 1.45 }
+      }
+    },
+    "mono": {
+      "family": "JetBrains Mono",
+      "file": "fonts/jetbrains-mono.woff2",
+      "weights": [100, 800],
+      "roles": {
+        "meta": { "weight": 500, "letterSpacing": "0.06em", "lineHeight": 1, "transform": "uppercase" }
+      }
+    }
+  },
+  "themes": {
+    "dark": {
+      "bg": "#1b1e28",
+      "sunk": "#171922",
+      "surface": "#1e212c",
+      "raised": "#232633",
+      "text": "#d4e0ec",
+      "dim": "#9ca2c2",
+      "faint": "#707695",
+      "line": "#2b2e3c",
+      "guide": "rgba(212, 224, 236, 0.045)",
+      "hatchLine": "rgba(212, 224, 236, 0.12)",
+      "brand": "#5de4c7",
+      "onBrand": "#171922",
+      "info": "#add7ff",
+      "plan": "#89ddff",
+      "warn": "#fffac2",
+      "bad": "#d0679d",
+      "merged": "#b794f4"
+    },
+    "light": {
+      "bg": "#ededeb",
+      "sunk": "#e2e2df",
+      "surface": "#e2e2df",
+      "raised": "#d7d7d3",
+      "text": "#171922",
+      "dim": "#50566b",
+      "faint": "#707695",
+      "line": "rgba(23, 25, 34, 0.14)",
+      "guide": "rgba(23, 25, 34, 0.055)",
+      "hatchLine": "rgba(23, 25, 34, 0.12)",
+      "brand": "#14967c",
+      "onBrand": "#ededeb",
+      "info": "#2d6ea3",
+      "plan": "#1b7ea8",
+      "warn": "#8c7300",
+      "bad": "#b24279",
+      "merged": "#6e4bc2"
+    }
+  },
+  "motion": {
+    "transition": "fade",
+    "fadeSec": 0.42
+  }
+}
