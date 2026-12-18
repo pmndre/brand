@@ -20,10 +20,13 @@ describe("pmndre/brand art directions", () => {
 		assert.equal(bySlug.get("sculptural-basalt").reel.studioModule, "studio.py");
 		assert.equal(bySlug.get("sculptural-basalt").cards.renderer, "render-card.py");
 		assert.equal(bySlug.get("swiss-flat").reel.wallpaper.color, "#1b1e28");
+		assert.equal(bySlug.get("swiss-flat").reel.wallpaper.source, "auto");
 		assert.equal(bySlug.get("swiss-flat").reel.wallpaper.renderer, null);
 		assert.equal(bySlug.get("sculptural-basalt").reel.wallpaper.color, "#14161b");
+		assert.equal(bySlug.get("sculptural-basalt").reel.wallpaper.source, "generate");
 		assert.equal(bySlug.get("sculptural-basalt").reel.wallpaper.renderer, "render-card.py");
 		assert.equal(bySlug.get("sculptural-alabaster").reel.wallpaper.color, "#f4f4f2");
+		assert.equal(bySlug.get("sculptural-alabaster").reel.wallpaper.source, "generate");
 		assert.equal(bySlug.get("sculptural-alabaster").reel.wallpaper.renderer, "render-card.py");
 	});
 
@@ -133,6 +136,26 @@ describe("pmndre/brand art directions", () => {
 				}),
 			);
 			assert.throws(() => validateDirectionDir(badWallpaperDir), /reel\.wallpaper\.color/);
+
+			const badWallpaperSourceDir = join(root, "eta");
+			mkdirSync(badWallpaperSourceDir);
+			writeFileSync(join(badWallpaperSourceDir, "cards.css"), "/* empty */\n");
+			writeFileSync(
+				join(badWallpaperSourceDir, "direction.json"),
+				JSON.stringify({
+					schemaVersion: 1,
+					slug: "eta",
+					name: "Eta",
+					summary: "Bad wallpaper source",
+					polarity: "dark",
+					cards: { stylesheet: "cards.css", defaultTheme: "dark", defaultTransition: "fade" },
+					reel: {
+						...validReel,
+						wallpaper: { description: "Basalt", source: "unsplash", color: "#14161b", renderer: null },
+					},
+				}),
+			);
+			assert.throws(() => validateDirectionDir(badWallpaperSourceDir), /reel\.wallpaper\.source/);
 		} finally {
 			rmSync(root, { recursive: true, force: true });
 		}

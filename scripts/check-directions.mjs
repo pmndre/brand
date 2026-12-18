@@ -28,6 +28,7 @@ const VALID_HARMONIES = new Set([
 	"triadic",
 ]);
 const VALID_BRAND_MODES = new Set(["harmonized", "locked"]);
+const VALID_WALLPAPER_SOURCES = new Set(["auto", "generate", "system", "library", "solid"]);
 const HEX_RE = /^#[0-9a-fA-F]{6}$/;
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -171,6 +172,15 @@ export function validateDirectionDir(dirPath) {
 		}
 		if (typeof reel.wallpaper.description !== "string" || reel.wallpaper.description.trim().length === 0) {
 			throw new Error(`${expectedSlug}: reel.wallpaper.description must be a non-empty string`);
+		}
+		if (
+			reel.wallpaper.source !== undefined &&
+			reel.wallpaper.source !== null &&
+			!VALID_WALLPAPER_SOURCES.has(reel.wallpaper.source)
+		) {
+			throw new Error(
+				`${expectedSlug}: reel.wallpaper.source must be one of ${[...VALID_WALLPAPER_SOURCES].join(", ")}`,
+			);
 		}
 		if (
 			reel.wallpaper.color !== undefined &&
