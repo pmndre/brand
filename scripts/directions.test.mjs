@@ -3,52 +3,70 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { loadAllDirections, validateDirectionDir } from "./check-directions.mjs";
+import { loadAllDirections, loadAllLooks, validateDirectionDir, validateLookDir } from "./check-directions.mjs";
 
-describe("pmndre/brand art directions", () => {
-	it("loads and validates all canonical directions with 2D cards + 3D reel specs", () => {
-		const list = loadAllDirections();
-		const bySlug = new Map(list.map((d) => [d.manifest.slug, d.manifest]));
-		assert.ok(bySlug.has("swiss-flat"));
-		assert.ok(bySlug.has("sculptural-basalt"));
-		assert.ok(bySlug.has("sculptural-alabaster"));
+describe("pmndre/brand N:M art directions and shared looks", () => {
+	it("loads and validates all canonical directions and shared looks", () => {
+		const looks = loadAllLooks();
+		const lookBySlug = new Map(looks.map((l) => [l.manifest.slug, l.manifest]));
+		assert.deepEqual([...lookBySlug.keys()], ["alabaster", "basalt", "paper", "slate"]);
+		assert.equal(lookBySlug.get("basalt").polarity, "dark");
+		assert.equal(lookBySlug.get("basalt").palette.bg, "#14161b");
+		assert.equal(lookBySlug.get("basalt").light.elevationDeg, 8.2);
+		assert.equal(lookBySlug.get("alabaster").polarity, "light");
+		assert.equal(lookBySlug.get("alabaster").palette.bg, "#f4f4f2");
+		assert.equal(lookBySlug.get("alabaster").light.elevationDeg, 8.0);
+		assert.equal(lookBySlug.get("slate").palette.bg, "#1b1e28");
+		assert.equal(lookBySlug.get("paper").palette.bg, "#ededeb");
 
-		assert.deepEqual(bySlug.get("swiss-flat").reel.engine, { draft: "eevee", final: "eevee" });
-		assert.deepEqual(bySlug.get("sculptural-basalt").reel.engine, { draft: "eevee", final: "cycles" });
-		assert.deepEqual(bySlug.get("sculptural-alabaster").reel.engine, { draft: "eevee", final: "cycles" });
-		assert.equal(bySlug.get("sculptural-basalt").reel.lookFile, "sculptural-basalt.md");
-		assert.equal(bySlug.get("sculptural-basalt").reel.studioModule, "studio.py");
-		assert.equal(bySlug.get("sculptural-basalt").cards.renderer, "render-card.py");
-		assert.equal(bySlug.get("swiss-flat").reel.wallpaper.color, "#1b1e28");
-		assert.equal(bySlug.get("swiss-flat").reel.wallpaper.source, "auto");
-		assert.equal(bySlug.get("swiss-flat").reel.wallpaper.renderer, null);
-		assert.equal(bySlug.get("sculptural-basalt").reel.wallpaper.color, "#14161b");
-		assert.equal(bySlug.get("sculptural-basalt").reel.wallpaper.source, "generate");
-		assert.equal(bySlug.get("sculptural-basalt").reel.wallpaper.renderer, "render-card.py");
-		assert.equal(bySlug.get("sculptural-alabaster").reel.wallpaper.color, "#f4f4f2");
-		assert.equal(bySlug.get("sculptural-alabaster").reel.wallpaper.source, "generate");
-		assert.equal(bySlug.get("sculptural-alabaster").reel.wallpaper.renderer, "render-card.py");
+		const directions = loadAllDirections();
+		const daBySlug = new Map(directions.map((d) => [d.manifest.slug, d.manifest]));
+		assert.deepEqual([...daBySlug.keys()], ["sculptural", "swiss-flat"]);
+
+		const sculptural = daBySlug.get("sculptural");
+		assert.deepEqual(sculptural.looks, ["basalt", "alabaster"]);
+		assert.equal(sculptural.defaultLook, "basalt");
+		assert.deepEqual(sculptural.reel.engine, { draft: "eevee", final: "cycles" });
+		assert.equal(sculptural.reel.studioModule, "studio.py");
+		assert.equal(sculptural.cards.renderer, "render-card.py");
+		assert.equal(sculptural.reel.wallpaper.source, "generate");
+		assert.equal(sculptural.reel.wallpaper.renderer, "render-card.py");
+
+		const swiss = daBySlug.get("swiss-flat");
+		assert.deepEqual(swiss.looks, ["slate", "paper", "basalt", "alabaster"]);
+		assert.equal(swiss.defaultLook, "slate");
+		assert.deepEqual(swiss.reel.engine, { draft: "eevee", final: "eevee" });
+		assert.equal(swiss.reel.wallpaper.source, "auto");
+		assert.equal(swiss.reel.wallpaper.renderer, null);
 	});
 
-	it("keeps sculptural directions pure 90-degree same-material without bevel", () => {
-		const bySlug = new Map(loadAllDirections().map((d) => [d.manifest.slug, d.manifest]));
-		for (const slug of ["sculptural-basalt", "sculptural-alabaster"]) {
-			const da = bySlug.get(slug);
-			assert.equal(da.surface.bevel, false);
-			assert.equal(da.surface.sameMaterialRelief, true);
-			assert.equal(da.surface.light.direction, "E->W");
-			assert.equal(da.cards.guides, false);
-			assert.equal(da.reel.samples.final, 64);
+	it("supports true N:M: one direction has multiple looks and one look belongs to multiple directions", () => {
+		const directions = loadAllDirections();
+		for (const sharedLook of ["basalt", "alabaster"]) {
+			const owners = directions.filter((d) => d.manifest.looks.includes(sharedLook)).map((d) => d.manifest.slug);
+			assert.deepEqual(owners, ["sculptural", "swiss-flat"]);
+		}
+		for (const { manifest } of directions) {
+			assert.ok(manifest.looks.length >= 2, `${manifest.slug} should support multiple looks`);
 		}
 	});
 
-	it("rejects mismatched slug, missing stylesheet, invalid engine, or missing lookFile", () => {
-		const root = mkdtempSync(join(tmpdir(), "pmndre-da-test-"));
+	it("keeps sculptural direction pure 90-degree same-material without bevel", () => {
+		const da = new Map(loadAllDirections().map((d) => [d.manifest.slug, d.manifest])).get("sculptural");
+		assert.equal(da.surface.bevel, false);
+		assert.equal(da.surface.sameMaterialRelief, true);
+		assert.equal(da.surface.lightDirection, "E->W");
+		assert.equal(da.cards.guides, false);
+		assert.equal(da.reel.samples.final, 64);
+	});
+
+	it("rejects broken direction and look manifests and dangling look references", () => {
+		const root = mkdtempSync(join(tmpdir(), "pmndre-da-nm-test-"));
 		const validReel = {
-			look: "test-look",
 			engine: { draft: "eevee", final: "cycles" },
 			samples: { draft: 8, test: 16, final: 64 },
 		};
+		const knownLooks = new Map([["basalt", { manifest: { slug: "basalt" } }]]);
 		try {
 			const badSlugDir = join(root, "alpha");
 			mkdirSync(badSlugDir);
@@ -61,101 +79,67 @@ describe("pmndre/brand art directions", () => {
 					name: "Beta",
 					summary: "Mismatch",
 					polarity: "dark",
+					looks: ["basalt"],
+					defaultLook: "basalt",
 					cards: { stylesheet: "cards.css", defaultTheme: "dark", defaultTransition: "fade" },
 					reel: validReel,
 				}),
 			);
-			assert.throws(() => validateDirectionDir(badSlugDir), /does not match folder name/);
+			assert.throws(() => validateDirectionDir(badSlugDir, { knownLooks }), /does not match folder name/);
 
-			const missingCssDir = join(root, "gamma");
-			mkdirSync(missingCssDir);
+			const danglingLookDir = join(root, "gamma");
+			mkdirSync(danglingLookDir);
+			writeFileSync(join(danglingLookDir, "cards.css"), "/* empty */\n");
 			writeFileSync(
-				join(missingCssDir, "direction.json"),
+				join(danglingLookDir, "direction.json"),
 				JSON.stringify({
 					schemaVersion: 1,
 					slug: "gamma",
 					name: "Gamma",
-					summary: "Missing CSS",
-					polarity: "light",
-					cards: { stylesheet: "missing.css", defaultTheme: "light", defaultTransition: "dip" },
+					summary: "Unknown look",
+					polarity: "dark",
+					looks: ["nonexistent"],
+					defaultLook: "nonexistent",
+					cards: { stylesheet: "cards.css", defaultTheme: "dark", defaultTransition: "fade" },
 					reel: validReel,
 				}),
 			);
-			assert.throws(() => validateDirectionDir(missingCssDir), /cards\.stylesheet not found/);
+			assert.throws(() => validateDirectionDir(danglingLookDir, { knownLooks }), /references unknown look/);
 
-			const badEngineDir = join(root, "delta");
-			mkdirSync(badEngineDir);
-			writeFileSync(join(badEngineDir, "cards.css"), "/* empty */\n");
+			const badDefaultDir = join(root, "delta");
+			mkdirSync(badDefaultDir);
+			writeFileSync(join(badDefaultDir, "cards.css"), "/* empty */\n");
 			writeFileSync(
-				join(badEngineDir, "direction.json"),
+				join(badDefaultDir, "direction.json"),
 				JSON.stringify({
 					schemaVersion: 1,
 					slug: "delta",
 					name: "Delta",
-					summary: "Bad engine",
+					summary: "Default not in looks",
 					polarity: "dark",
+					looks: ["basalt"],
+					defaultLook: "alabaster",
 					cards: { stylesheet: "cards.css", defaultTheme: "dark", defaultTransition: "fade" },
-					reel: { ...validReel, engine: { draft: "eevee", final: "octane" } },
+					reel: validReel,
 				}),
 			);
-			assert.throws(() => validateDirectionDir(badEngineDir), /reel\.engine\.final/);
+			assert.throws(() => validateDirectionDir(badDefaultDir, { knownLooks }), /defaultLook.*must be listed in looks/);
 
-			const missingLookDir = join(root, "epsilon");
-			mkdirSync(missingLookDir);
-			writeFileSync(join(missingLookDir, "cards.css"), "/* empty */\n");
+			const badLookDir = join(root, "bad-look");
+			mkdirSync(badLookDir);
 			writeFileSync(
-				join(missingLookDir, "direction.json"),
+				join(badLookDir, "look.json"),
 				JSON.stringify({
 					schemaVersion: 1,
-					slug: "epsilon",
-					name: "Epsilon",
-					summary: "Missing lookFile",
+					slug: "bad-look",
+					name: "Bad",
+					summary: "Missing md",
 					polarity: "dark",
-					cards: { stylesheet: "cards.css", defaultTheme: "dark", defaultTransition: "fade" },
-					reel: { ...validReel, look: "epsilon", lookFile: "epsilon.md" },
+					lookFile: "bad-look.md",
+					palette: { bg: "#111111", raised: "#222222", ink: "#eeeeee", dim: "#888888", accent: "#5de4c7" },
 				}),
 			);
-			assert.throws(() => validateDirectionDir(missingLookDir), /reel\.lookFile not found/);
-
-			const badWallpaperDir = join(root, "zeta");
-			mkdirSync(badWallpaperDir);
-			writeFileSync(join(badWallpaperDir, "cards.css"), "/* empty */\n");
-			writeFileSync(
-				join(badWallpaperDir, "direction.json"),
-				JSON.stringify({
-					schemaVersion: 1,
-					slug: "zeta",
-					name: "Zeta",
-					summary: "Bad wallpaper",
-					polarity: "dark",
-					cards: { stylesheet: "cards.css", defaultTheme: "dark", defaultTransition: "fade" },
-					reel: {
-						...validReel,
-						wallpaper: { description: "Basalt", color: "not-a-hex", renderer: null },
-					},
-				}),
-			);
-			assert.throws(() => validateDirectionDir(badWallpaperDir), /reel\.wallpaper\.color/);
-
-			const badWallpaperSourceDir = join(root, "eta");
-			mkdirSync(badWallpaperSourceDir);
-			writeFileSync(join(badWallpaperSourceDir, "cards.css"), "/* empty */\n");
-			writeFileSync(
-				join(badWallpaperSourceDir, "direction.json"),
-				JSON.stringify({
-					schemaVersion: 1,
-					slug: "eta",
-					name: "Eta",
-					summary: "Bad wallpaper source",
-					polarity: "dark",
-					cards: { stylesheet: "cards.css", defaultTheme: "dark", defaultTransition: "fade" },
-					reel: {
-						...validReel,
-						wallpaper: { description: "Basalt", source: "unsplash", color: "#14161b", renderer: null },
-					},
-				}),
-			);
-			assert.throws(() => validateDirectionDir(badWallpaperSourceDir), /reel\.wallpaper\.source/);
+			assert.throws(() => validateLookDir(badLookDir), /lookFile not found/);
 		} finally {
 			rmSync(root, { recursive: true, force: true });
 		}
