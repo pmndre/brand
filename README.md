@@ -25,57 +25,13 @@ Use the verbatim SVGs — no rounding, effects, redraws, or clipped pixel blocks
 
 ## Art Directions
 
-| Slug | Polarity | Engine (`draft/final`) | 3D Look | Transition | Summary |
-| --- | --- | --- | --- | --- | --- |
-| `swiss-flat` | `dual` | `eevee/eevee` | `swiss-flat.md` | `fade` | Baseline flat 12-column Swiss grid (`#1b1e28` / `#ededeb`) |
-| `sculptural-basalt` | `dark` | `eevee/cycles` | `sculptural-basalt.md` | `dip` | Monolithic matte basalt slab, pure 90-degree relief (zero bevel), E->W grazing light |
-| `sculptural-alabaster` | `light` | `eevee/cycles` | `sculptural-alabaster.md` | `dip` | Monolithic matte alabaster plaster twin (`pmnd.re`), zero bevel, E->W grazing light |
+| Preview | Slug | Polarity | Engine (`draft/final`) | Look | Transition |
+| :---: | --- | --- | --- | --- | --- |
+| <img alt="Swiss Flat" src="directions/swiss-flat/preview.png" width="160"> | `swiss-flat` | `dual` | `eevee/eevee` | `swiss-flat.md` | `fade` |
+| <img alt="Sculptural Basalt" src="directions/sculptural-basalt/preview.png" width="160"> | `sculptural-basalt` | `dark` | `eevee/cycles` | `sculptural-basalt.md` | `dip` |
+| <img alt="Sculptural Alabaster" src="directions/sculptural-alabaster/preview.png" width="160"> | `sculptural-alabaster` | `light` | `eevee/cycles` | `sculptural-alabaster.md` | `dip` |
 
-Each direction under `directions/<slug>/` is a complete end-to-end pack: a validated `direction.json` manifest (2D cards + 3D `engine`/`samples`/`palette`/`transition`/`wallpaper`), a fast CSS fallback (`cards.css`), an optional shared Blender Cycles studio (`studio.py`) + dynamic card/wallpaper renderer (`render-card.py`), and a `device-reel`-compatible `<slug>.md` studio look consumable via `REEL_LOOKS` and `pr-reel` (`resolve-da.mjs` + `compile-release.mjs --direction <slug> [--direction-mode full|soft]`).
-
-```mermaid
-block-beta
-  columns 3
-
-  block:ideation:3
-    columns 3
-    i1["1. Ideation (dotagents/visual-ideation)"]
-    i2["Diverge in real-world context"]
-    i3["Converge 2+1 + Pine Design pins"]
-  end
-
-  space down1<["lock direction"]>(down) space
-
-  block:brand:3
-    columns 4
-    b0["2. Brand Pack (pmndre/brand/directions/<slug>/)"]
-    b1["direction.json\npolarity, engine, samples, wallpaper"]
-    b2["studio.py + <slug>.md\nCycles shader, lighting, REEL_LOOKS"]
-    b3["render-card.py + cards.css\nDynamic 3D/2D cards + wallpaper"]
-  end
-
-  down2<["resolve-da.mjs"]>(down) space down3<["--direction / --direction-mode"]>(down)
-
-  block:scene3d:2
-    columns 2
-    s1["3a. 3D Shots (device-reel + Blender)"]
-    s2["brief.json engine/look + studio.py\n+ harmonized wallpaper (generate/system/library/solid)"]
-  end
-
-  block:cards2d:1
-    columns 1
-    c1["3b. Release Compile\ncompile-release.mjs\nCycles full or CSS soft + xfade"]
-  end
-
-  space down4<["ffmpeg + chapters + SFX"]>(down) space
-
-  block:publish:3
-    columns 3
-    p1["4. Delivery (social-post.mjs)"]
-    p2["X / LinkedIn / YouTube"]
-    p3["PR reel + Release compilation"]
-  end
-```
+Each folder under `directions/<slug>/` bundles `direction.json`, `cards.css`, a `device-reel` `<slug>.md` look, and optional shared Cycles scripts (`studio.py`, `render-card.py`).
 
 ## Files
 
