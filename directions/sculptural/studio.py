@@ -437,14 +437,15 @@ def setup_world_and_light(
     set_objects=None,
     device_scale=None,
     exposure_bias=0.0,
-    side="east",
+    side=None,
 ):
     """Configure studio world and lighting for the `sculptural` direction.
 
     When `lighting_profile` is `None` (or `"none"`/empty), preserves the historical
     `SculpturalWorld` + `GrazingSun` setup (used by `render_wallpaper` and title cards).
     When `lighting_profile` is provided, delegates rig construction to `device-reel`'s
-    `reel.lighting.apply_lighting_profile(...)` without duplicating rig geometry here.
+    `reel.lighting.apply_lighting_profile(...)` without duplicating rig geometry here,
+    leaving `side=None` when omitted so each profile's `defaultSide` is respected.
     """
     normalized_spec = None
     profile_slug = None

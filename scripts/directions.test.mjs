@@ -223,10 +223,23 @@ describe("pmndre/brand N:M art directions and shared looks", () => {
 		writeFileSync(
 			join(mockSkillDir, "reel.lighting.py"),
 			[
-				"def resolve_lighting_profile(profile_spec, *, polarity=None, side=None, exposure_bias=0.0):",
-				"    return {'world_rgb': (0.012, 0.014, 0.018) if polarity == 'dark' else (0.30, 0.32, 0.36)}",
+				"_DEFAULT_SIDES = {",
+				"    'layered-gradient-scrim': 'right',",
+				"    'darkfield-rim-hero': 'right',",
+				"    'swiss-industrial-tabletop': 'left',",
+				"    'architectural-chiaroscuro': 'left',",
+				"    'north-window-editorial': 'left',",
+				"}",
 				"",
-				"def apply_lighting_profile(scene, profile_spec, *, polarity='dark', anchor=(0.0, 0.0, 0.0), camera=None, screen_objects=None, chassis_objects=None, set_objects=None, device_scale=1.0, world_tint=None, exposure_bias=0.0, side='right'):",
+				"def resolve_lighting_profile(profile_spec, *, polarity=None, side=None, exposure_bias=0.0):",
+				"    slug = profile_spec['profile'] if isinstance(profile_spec, dict) else profile_spec",
+				"    return {",
+				"        'world_rgb': (0.012, 0.014, 0.018) if polarity == 'dark' else (0.30, 0.32, 0.36),",
+				"        'side': side if side is not None else _DEFAULT_SIDES.get(slug, 'right'),",
+				"    }",
+				"",
+				"def apply_lighting_profile(scene, profile_spec, *, polarity='dark', anchor=(0.0, 0.0, 0.0), camera=None, screen_objects=None, chassis_objects=None, set_objects=None, device_scale=1.0, world_tint=None, exposure_bias=0.0, side=None):",
+				"    slug = profile_spec['profile'] if isinstance(profile_spec, dict) else profile_spec",
 				"    return {",
 				"        'profile': profile_spec,",
 				"        'polarity': polarity,",
@@ -239,6 +252,7 @@ describe("pmndre/brand N:M art directions and shared looks", () => {
 				"        'world_tint': list(world_tint) if world_tint is not None else None,",
 				"        'exposure_bias': exposure_bias,",
 				"        'side': side,",
+				"        'effective_side': side if side is not None else _DEFAULT_SIDES.get(slug, 'right'),",
 				"    }",
 				"",
 			].join("\n"),
@@ -280,6 +294,8 @@ describe("pmndre/brand N:M art directions and shared looks", () => {
 				// 2. Opt-in lighting profile delegation
 				`os.environ["DEVICE_REEL_DIR"] = ${JSON.stringify(mockSkillDir)}`,
 				"basalt_res = studio.setup_world_and_light(scene, basalt_cfg, lighting_profile='layered-gradient-scrim', anchor='A', camera='C', screen_objects=['S'], chassis_objects=['CH'], set_objects=['SET'], device_scale=0.5, exposure_bias=0.15, side='west')",
+				"basalt_east_res = studio.setup_world_and_light(scene, basalt_cfg, lighting_profile='architectural-chiaroscuro', side='east')",
+				"chiaroscuro_default_res = studio.setup_world_and_light(scene, basalt_cfg, lighting_profile='architectural-chiaroscuro')",
 				"alabaster_res = studio.setup_world_and_light(scene, alabaster_cfg, lighting_profile='swiss-industrial-tabletop')",
 				// 3. Disallowed profile raises ValueError
 				"disallowed_err = None",
@@ -299,6 +315,8 @@ describe("pmndre/brand N:M art directions and shared looks", () => {
 				"    'sun_name': sun_obj.name,",
 				"    'basalt_world_rgb': list(basalt_cfg['world_rgb']),",
 				"    'basalt_res': basalt_res,",
+				"    'basalt_east_res': basalt_east_res,",
+				"    'chiaroscuro_default_res': chiaroscuro_default_res,",
 				"    'alabaster_res': alabaster_res,",
 				"    'disallowed_err': disallowed_err,",
 				"    'missing_err': missing_err,",
@@ -322,9 +340,15 @@ describe("pmndre/brand N:M art directions and shared looks", () => {
 			assert.deepEqual(res.basalt_res.chassis_objects, ["CH"]);
 			assert.deepEqual(res.basalt_res.set_objects, ["SET"]);
 			assert.equal(res.basalt_res.device_scale, 0.5);
+			assert.equal(res.basalt_east_res.profile, "architectural-chiaroscuro");
+			assert.equal(res.basalt_east_res.side, "right");
+			assert.equal(res.chiaroscuro_default_res.profile, "architectural-chiaroscuro");
+			assert.equal(res.chiaroscuro_default_res.side, null);
+			assert.equal(res.chiaroscuro_default_res.effective_side, "left");
 			assert.equal(res.alabaster_res.profile, "swiss-industrial-tabletop");
 			assert.equal(res.alabaster_res.polarity, "light");
-			assert.equal(res.alabaster_res.side, "right");
+			assert.equal(res.alabaster_res.side, null);
+			assert.equal(res.alabaster_res.effective_side, "left");
 			assert.deepEqual(res.alabaster_res.anchor, [0, 0, 0]);
 			assert.equal(res.alabaster_res.device_scale, 1.0);
 			assert.match(res.disallowed_err, /not allowed/);
