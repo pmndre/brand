@@ -19,6 +19,12 @@ describe("pmndre/brand art directions", () => {
 		assert.equal(bySlug.get("sculptural-basalt").reel.lookFile, "sculptural-basalt.md");
 		assert.equal(bySlug.get("sculptural-basalt").reel.studioModule, "studio.py");
 		assert.equal(bySlug.get("sculptural-basalt").cards.renderer, "render-card.py");
+		assert.equal(bySlug.get("swiss-flat").reel.wallpaper.color, "#1b1e28");
+		assert.equal(bySlug.get("swiss-flat").reel.wallpaper.renderer, null);
+		assert.equal(bySlug.get("sculptural-basalt").reel.wallpaper.color, "#14161b");
+		assert.equal(bySlug.get("sculptural-basalt").reel.wallpaper.renderer, "render-card.py");
+		assert.equal(bySlug.get("sculptural-alabaster").reel.wallpaper.color, "#f4f4f2");
+		assert.equal(bySlug.get("sculptural-alabaster").reel.wallpaper.renderer, "render-card.py");
 	});
 
 	it("keeps sculptural directions pure 90-degree same-material without bevel", () => {
@@ -107,6 +113,26 @@ describe("pmndre/brand art directions", () => {
 				}),
 			);
 			assert.throws(() => validateDirectionDir(missingLookDir), /reel\.lookFile not found/);
+
+			const badWallpaperDir = join(root, "zeta");
+			mkdirSync(badWallpaperDir);
+			writeFileSync(join(badWallpaperDir, "cards.css"), "/* empty */\n");
+			writeFileSync(
+				join(badWallpaperDir, "direction.json"),
+				JSON.stringify({
+					schemaVersion: 1,
+					slug: "zeta",
+					name: "Zeta",
+					summary: "Bad wallpaper",
+					polarity: "dark",
+					cards: { stylesheet: "cards.css", defaultTheme: "dark", defaultTransition: "fade" },
+					reel: {
+						...validReel,
+						wallpaper: { description: "Basalt", color: "not-a-hex", renderer: null },
+					},
+				}),
+			);
+			assert.throws(() => validateDirectionDir(badWallpaperDir), /reel\.wallpaper\.color/);
 		} finally {
 			rmSync(root, { recursive: true, force: true });
 		}

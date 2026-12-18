@@ -165,6 +165,30 @@ export function validateDirectionDir(dirPath) {
 	if (reel.transition !== undefined && reel.transition !== null && !VALID_TRANSITIONS.has(reel.transition)) {
 		throw new Error(`${expectedSlug}: reel.transition must be one of ${[...VALID_TRANSITIONS].join(", ")}`);
 	}
+	if (reel.wallpaper !== undefined && reel.wallpaper !== null) {
+		if (typeof reel.wallpaper !== "object") {
+			throw new Error(`${expectedSlug}: reel.wallpaper must be an object or null`);
+		}
+		if (typeof reel.wallpaper.description !== "string" || reel.wallpaper.description.trim().length === 0) {
+			throw new Error(`${expectedSlug}: reel.wallpaper.description must be a non-empty string`);
+		}
+		if (
+			reel.wallpaper.color !== undefined &&
+			reel.wallpaper.color !== null &&
+			!HEX_RE.test(String(reel.wallpaper.color))
+		) {
+			throw new Error(`${expectedSlug}: reel.wallpaper.color must be a 6-digit hex color`);
+		}
+		if (reel.wallpaper.renderer !== undefined && reel.wallpaper.renderer !== null) {
+			if (typeof reel.wallpaper.renderer !== "string" || reel.wallpaper.renderer.includes("..")) {
+				throw new Error(`${expectedSlug}: reel.wallpaper.renderer must be a relative filename`);
+			}
+			const wpRendererPath = join(resolved, reel.wallpaper.renderer);
+			if (!existsSync(wpRendererPath) || !statSync(wpRendererPath).isFile()) {
+				throw new Error(`${expectedSlug}: reel.wallpaper.renderer not found at ${wpRendererPath}`);
+			}
+		}
+	}
 
 	return { dir: resolved, manifest };
 }
