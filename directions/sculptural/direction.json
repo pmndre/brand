@@ -10,7 +10,10 @@
     "kind": "sculptural-3d",
     "bevel": false,
     "sameMaterialRelief": true,
-    "lightDirection": "E->W"
+    "lightDirection": "E->W",
+    "reliefScope": "centerpieces-only",
+    "uniformMarkHeight": true,
+    "secondaryTextLevel": 0
   },
   "cards": {
     "stylesheet": "cards.css",

@@ -67,6 +67,9 @@ describe("pmndre/brand N:M art directions and shared looks", () => {
 		assert.equal(da.surface.bevel, false);
 		assert.equal(da.surface.sameMaterialRelief, true);
 		assert.equal(da.surface.lightDirection, "E->W");
+		assert.equal(da.surface.reliefScope, "centerpieces-only");
+		assert.equal(da.surface.uniformMarkHeight, true);
+		assert.equal(da.surface.secondaryTextLevel, 0);
 		assert.equal(da.cards.guides, false);
 		assert.equal(da.reel.samples.final, 64);
 	});
