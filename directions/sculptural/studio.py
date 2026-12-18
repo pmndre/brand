@@ -73,7 +73,13 @@ def load_direction_manifest(direction_dir):
 
 def load_look_manifest(look_spec=None, *, direction_dir=None, brand_dir=None):
     """Load a canonical `looks/<slug>/look.json` from a file path, slug, or env var."""
-    spec = look_spec or os.environ.get("PINE_DA_LOOK_JSON") or os.environ.get("PINE_DA_LOOK")
+    spec = (
+        look_spec
+        or os.environ.get("BRAND_LOOK_JSON")
+        or os.environ.get("BRAND_LOOK")
+        or os.environ.get("PINE_DA_LOOK_JSON")
+        or os.environ.get("PINE_DA_LOOK")
+    )
     if not spec:
         return {}
     if os.path.isfile(spec):

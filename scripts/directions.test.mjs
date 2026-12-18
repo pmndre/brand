@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
@@ -72,10 +72,11 @@ describe("pmndre/brand N:M art directions and shared looks", () => {
 	});
 
 	it("exposes a clean zero-dependency ESM API from index.mjs for product consumers", () => {
-		assert.ok(BRAND_ROOT.endsWith("decouple-package") || BRAND_ROOT.endsWith("brand"));
-		assert.ok(DIRECTIONS_DIR.endsWith("directions"));
-		assert.ok(LOOKS_DIR.endsWith("looks"));
-		assert.ok(FONTS_DIR.endsWith("fonts"));
+		assert.ok(existsSync(join(BRAND_ROOT, "index.mjs")));
+		assert.ok(existsSync(join(BRAND_ROOT, "package.json")));
+		assert.equal(DIRECTIONS_DIR, join(BRAND_ROOT, "directions"));
+		assert.equal(LOOKS_DIR, join(BRAND_ROOT, "looks"));
+		assert.equal(FONTS_DIR, join(BRAND_ROOT, "fonts"));
 
 		assert.deepEqual(
 			listDirections().map((d) => d.slug),
