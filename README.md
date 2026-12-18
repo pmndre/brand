@@ -31,7 +31,7 @@ Use the verbatim SVGs — no rounding, effects, redraws, or clipped pixel blocks
 | `sculptural-basalt` | `dark` | `eevee/cycles` | `sculptural-basalt.md` | `dip` | Monolithic matte basalt slab, pure 90-degree relief (zero bevel), E->W grazing light |
 | `sculptural-alabaster` | `light` | `eevee/cycles` | `sculptural-alabaster.md` | `dip` | Monolithic matte alabaster plaster twin (`pmnd.re`), zero bevel, E->W grazing light |
 
-Each direction under `directions/<slug>/` is a complete end-to-end pack: a validated `direction.json` manifest (2D cards + 3D `engine`/`samples`/`palette`/`transition`), a `cards.css` override stylesheet, and a `device-reel`-compatible `<slug>.md` studio look consumable via `REEL_LOOKS` and `pr-reel` (`resolve-da.mjs` + `compile-release.mjs --da <slug>`).
+Each direction under `directions/<slug>/` is a complete end-to-end pack: a validated `direction.json` manifest (2D cards + 3D `engine`/`samples`/`palette`/`transition`), a fast CSS fallback (`cards.css`), an optional shared Blender Cycles studio (`studio.py`) + dynamic card renderer (`render-card.py`), and a `device-reel`-compatible `<slug>.md` studio look consumable via `REEL_LOOKS` and `pr-reel` (`resolve-da.mjs` + `compile-release.mjs --da <slug> [--da-mode full|soft]`).
 
 ## Files
 

@@ -80,6 +80,15 @@ export function validateDirectionDir(dirPath) {
 	if (!existsSync(cssPath) || !statSync(cssPath).isFile()) {
 		throw new Error(`${expectedSlug}: cards.stylesheet not found at ${cssPath}`);
 	}
+	if (cards.renderer !== undefined && cards.renderer !== null) {
+		if (typeof cards.renderer !== "string" || cards.renderer.includes("..")) {
+			throw new Error(`${expectedSlug}: cards.renderer must be a relative filename`);
+		}
+		const rendererPath = join(resolved, cards.renderer);
+		if (!existsSync(rendererPath) || !statSync(rendererPath).isFile()) {
+			throw new Error(`${expectedSlug}: cards.renderer not found at ${rendererPath}`);
+		}
+	}
 	if (!VALID_THEMES.has(cards.defaultTheme)) {
 		throw new Error(`${expectedSlug}: cards.defaultTheme must be dark or light`);
 	}
@@ -116,6 +125,15 @@ export function validateDirectionDir(dirPath) {
 		const lookPath = join(resolved, reel.lookFile);
 		if (!existsSync(lookPath) || !statSync(lookPath).isFile()) {
 			throw new Error(`${expectedSlug}: reel.lookFile not found at ${lookPath}`);
+		}
+	}
+	if (reel.studioModule !== undefined && reel.studioModule !== null) {
+		if (typeof reel.studioModule !== "string" || reel.studioModule.includes("..")) {
+			throw new Error(`${expectedSlug}: reel.studioModule must be a relative filename`);
+		}
+		const studioPath = join(resolved, reel.studioModule);
+		if (!existsSync(studioPath) || !statSync(studioPath).isFile()) {
+			throw new Error(`${expectedSlug}: reel.studioModule not found at ${studioPath}`);
 		}
 	}
 	if (!reel.engine || typeof reel.engine !== "object") {

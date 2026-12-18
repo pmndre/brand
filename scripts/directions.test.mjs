@@ -17,6 +17,8 @@ describe("pmndre/brand art directions", () => {
 		assert.deepEqual(bySlug.get("sculptural-basalt").reel.engine, { draft: "eevee", final: "cycles" });
 		assert.deepEqual(bySlug.get("sculptural-alabaster").reel.engine, { draft: "eevee", final: "cycles" });
 		assert.equal(bySlug.get("sculptural-basalt").reel.lookFile, "sculptural-basalt.md");
+		assert.equal(bySlug.get("sculptural-basalt").reel.studioModule, "studio.py");
+		assert.equal(bySlug.get("sculptural-basalt").cards.renderer, "render-card.py");
 	});
 
 	it("keeps sculptural directions pure 90-degree same-material without bevel", () => {
