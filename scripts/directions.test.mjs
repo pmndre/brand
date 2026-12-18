@@ -223,9 +223,12 @@ describe("pmndre/brand N:M art directions and shared looks", () => {
 		writeFileSync(
 			join(mockSkillDir, "reel.lighting.py"),
 			[
-				"def apply_lighting_profile(scene, profile_slug, *, polarity='dark', anchor=None, camera=None, screen_objects=None, chassis_objects=None, set_objects=None, device_scale=None, world_rgb=None, exposure=None, exposure_bias=0.0, side='east'):",
+				"def resolve_lighting_profile(profile_spec, *, polarity=None, side=None, exposure_bias=0.0):",
+				"    return {'world_rgb': (0.012, 0.014, 0.018) if polarity == 'dark' else (0.30, 0.32, 0.36)}",
+				"",
+				"def apply_lighting_profile(scene, profile_spec, *, polarity='dark', anchor=(0.0, 0.0, 0.0), camera=None, screen_objects=None, chassis_objects=None, set_objects=None, device_scale=1.0, world_tint=None, exposure_bias=0.0, side='right'):",
 				"    return {",
-				"        'profile': profile_slug,",
+				"        'profile': profile_spec,",
 				"        'polarity': polarity,",
 				"        'anchor': anchor,",
 				"        'camera': camera,",
@@ -233,8 +236,7 @@ describe("pmndre/brand N:M art directions and shared looks", () => {
 				"        'chassis_objects': chassis_objects,",
 				"        'set_objects': set_objects,",
 				"        'device_scale': device_scale,",
-				"        'world_rgb': list(world_rgb) if world_rgb is not None else None,",
-				"        'exposure': exposure,",
+				"        'world_tint': list(world_tint) if world_tint is not None else None,",
 				"        'exposure_bias': exposure_bias,",
 				"        'side': side,",
 				"    }",
@@ -308,10 +310,12 @@ describe("pmndre/brand N:M art directions and shared looks", () => {
 			assert.equal(res.sun_name, "GrazingSun");
 			assert.equal(res.basalt_res.profile, "layered-gradient-scrim");
 			assert.equal(res.basalt_res.polarity, "dark");
-			assert.deepEqual(res.basalt_res.world_rgb, res.basalt_world_rgb);
-			assert.equal(res.basalt_res.exposure, 0.48);
+			// Warm ochre MTB tint shifts red above blue while preserving dark profile ambient luma (~0.014)
+			assert.ok(res.basalt_res.world_tint[0] > res.basalt_res.world_tint[2], `expected warm world_tint, got ${res.basalt_res.world_tint}`);
+			const luma = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+			assert.ok(Math.abs(luma(res.basalt_res.world_tint) - luma([0.012, 0.014, 0.018])) < 0.001, "profile world_tint luma drifted");
 			assert.equal(res.basalt_res.exposure_bias, 0.15);
-			assert.equal(res.basalt_res.side, "west");
+			assert.equal(res.basalt_res.side, "left");
 			assert.equal(res.basalt_res.anchor, "A");
 			assert.equal(res.basalt_res.camera, "C");
 			assert.deepEqual(res.basalt_res.screen_objects, ["S"]);
@@ -320,7 +324,9 @@ describe("pmndre/brand N:M art directions and shared looks", () => {
 			assert.equal(res.basalt_res.device_scale, 0.5);
 			assert.equal(res.alabaster_res.profile, "swiss-industrial-tabletop");
 			assert.equal(res.alabaster_res.polarity, "light");
-			assert.equal(res.alabaster_res.exposure, 0.72);
+			assert.equal(res.alabaster_res.side, "right");
+			assert.deepEqual(res.alabaster_res.anchor, [0, 0, 0]);
+			assert.equal(res.alabaster_res.device_scale, 1.0);
 			assert.match(res.disallowed_err, /not allowed/);
 			assert.match(res.missing_err, /reel\.lighting\.py not found/);
 		} finally {

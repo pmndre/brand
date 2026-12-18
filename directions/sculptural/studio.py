@@ -359,6 +359,21 @@ def make_mineral_material(cfg, *, name=None, base_override=None, roughness_overr
     return mat
 
 
+_SIDE_ALIASES = {
+    "east": "right",
+    "west": "left",
+    "right": "right",
+    "left": "left",
+}
+
+
+def _normalize_lighting_side(side):
+    if side is None:
+        return None
+    key = str(side).strip().lower()
+    return _SIDE_ALIASES.get(key, side)
+
+
 def _infer_polarity(cfg):
     if isinstance(cfg, dict):
         pol = cfg.get("polarity")
@@ -431,13 +446,20 @@ def setup_world_and_light(
     When `lighting_profile` is provided, delegates rig construction to `device-reel`'s
     `reel.lighting.apply_lighting_profile(...)` without duplicating rig geometry here.
     """
-    normalized_profile = None
-    if lighting_profile is not None:
-        candidate = str(lighting_profile).strip()
-        if candidate and candidate.lower() != "none":
-            normalized_profile = candidate
+    normalized_spec = None
+    profile_slug = None
+    if isinstance(lighting_profile, dict):
+        raw_slug = str(lighting_profile.get("profile") or "").strip()
+        if raw_slug and raw_slug.lower() != "none":
+            profile_slug = raw_slug
+            normalized_spec = lighting_profile
+    elif lighting_profile is not None:
+        raw_slug = str(lighting_profile).strip()
+        if raw_slug and raw_slug.lower() != "none":
+            profile_slug = raw_slug
+            normalized_spec = raw_slug
 
-    if normalized_profile is None:
+    if profile_slug is None:
         world = bpy.data.worlds.new("SculpturalWorld")
         scene.world = world
         world.use_nodes = True
@@ -464,10 +486,10 @@ def setup_world_and_light(
     lighting_meta = cfg.get("lighting") if isinstance(cfg, dict) else None
     if isinstance(lighting_meta, dict) and lighting_meta.get("allowedProfiles"):
         allowed = [str(p) for p in lighting_meta["allowedProfiles"]]
-        if normalized_profile not in allowed:
+        if profile_slug not in allowed:
             look_label = cfg.get("look_slug") or cfg.get("name") or "current look"
             raise ValueError(
-                f"Lighting profile {normalized_profile!r} is not allowed for {look_label}. "
+                f"Lighting profile {profile_slug!r} is not allowed for {look_label}. "
                 f"Allowed profiles: {', '.join(allowed)}."
             )
 
@@ -475,18 +497,35 @@ def setup_world_and_light(
     apply_fn = reel_lighting.apply_lighting_profile
 
     polarity = _infer_polarity(cfg)
+    resolved_side = _normalize_lighting_side(side)
+    raw_world_rgb = cfg.get("world_rgb") if isinstance(cfg, dict) else None
+    world_tint = tuple(float(c) for c in raw_world_rgb) if isinstance(raw_world_rgb, (list, tuple)) and len(raw_world_rgb) == 3 else None
+    if world_tint is not None and hasattr(reel_lighting, "resolve_lighting_profile"):
+        try:
+            base_resolved = reel_lighting.resolve_lighting_profile(
+                normalized_spec,
+                polarity=polarity,
+                side=resolved_side,
+                exposure_bias=exposure_bias,
+            )
+            if isinstance(base_resolved, dict) and isinstance(base_resolved.get("world_rgb"), (list, tuple)) and len(base_resolved["world_rgb"]) == 3:
+                world_tint = _tint_preserving_luma(tuple(float(c) for c in base_resolved["world_rgb"]), world_tint)
+        except Exception:
+            pass
+
     call_kwargs = {
         "polarity": polarity,
-        "anchor": anchor,
+        "anchor": (0.0, 0.0, 0.0) if anchor is None else anchor,
         "camera": camera,
         "screen_objects": screen_objects,
         "chassis_objects": chassis_objects,
         "set_objects": set_objects,
-        "device_scale": device_scale,
-        "world_rgb": cfg.get("world_rgb") if isinstance(cfg, dict) else None,
+        "device_scale": 1.0 if device_scale is None else device_scale,
+        "world_tint": world_tint,
+        "world_rgb": world_tint,
         "exposure": cfg.get("exposure") if isinstance(cfg, dict) else None,
         "exposure_bias": exposure_bias,
-        "side": side,
+        "side": resolved_side,
     }
 
     sig = inspect.signature(apply_fn)
@@ -496,7 +535,7 @@ def setup_world_and_light(
     if not accepts_var_kw:
         call_kwargs = {k: v for k, v in call_kwargs.items() if k in sig.parameters}
 
-    return apply_fn(scene, normalized_profile, **call_kwargs)
+    return apply_fn(scene, normalized_spec, **call_kwargs)
 
 
 def add_slab(scene, material, *, width=20.0, height=20.0, z=0.0, thickness=0.2):
