@@ -11,6 +11,8 @@ import {
 	DIRECTIONS_DIR,
 	FONTS_DIR,
 	LOOKS_DIR,
+	getAllowedLightingProfiles,
+	getDefaultLightingProfile,
 	listDirections,
 	listLooks,
 	parseDirectionAndLookSpec,
@@ -26,11 +28,42 @@ describe("pmndre/brand N:M art directions and shared looks", () => {
 		assert.equal(lookBySlug.get("basalt").polarity, "dark");
 		assert.equal(lookBySlug.get("basalt").palette.bg, "#14161b");
 		assert.equal(lookBySlug.get("basalt").light.elevationDeg, 8.2);
+		assert.deepEqual(lookBySlug.get("basalt").lighting, {
+			defaultProfile: "layered-gradient-scrim",
+			allowedProfiles: [
+				"layered-gradient-scrim",
+				"darkfield-rim-hero",
+				"architectural-chiaroscuro",
+				"north-window-editorial",
+			],
+		});
 		assert.equal(lookBySlug.get("alabaster").polarity, "light");
 		assert.equal(lookBySlug.get("alabaster").palette.bg, "#f4f4f2");
 		assert.equal(lookBySlug.get("alabaster").light.elevationDeg, 8.0);
+		assert.deepEqual(lookBySlug.get("alabaster").lighting, {
+			defaultProfile: "layered-gradient-scrim",
+			allowedProfiles: [
+				"layered-gradient-scrim",
+				"swiss-industrial-tabletop",
+				"architectural-chiaroscuro",
+				"north-window-editorial",
+			],
+		});
 		assert.equal(lookBySlug.get("slate").palette.bg, "#1b1e28");
+		assert.deepEqual(lookBySlug.get("slate").lighting, {
+			defaultProfile: "darkfield-rim-hero",
+			allowedProfiles: [
+				"darkfield-rim-hero",
+				"layered-gradient-scrim",
+				"architectural-chiaroscuro",
+				"north-window-editorial",
+			],
+		});
 		assert.equal(lookBySlug.get("paper").palette.bg, "#ededeb");
+		assert.deepEqual(lookBySlug.get("paper").lighting, {
+			defaultProfile: "swiss-industrial-tabletop",
+			allowedProfiles: ["swiss-industrial-tabletop", "layered-gradient-scrim", "north-window-editorial"],
+		});
 
 		const directions = loadAllDirections();
 		const daBySlug = new Map(directions.map((d) => [d.manifest.slug, d.manifest]));
@@ -110,6 +143,22 @@ describe("pmndre/brand N:M art directions and shared looks", () => {
 		assert.equal(shared.slug, "swiss-flat");
 		assert.equal(shared.look, "basalt");
 		assert.equal(resolveLook("basalt").palette.bg, "#14161b");
+		assert.equal(resolved.lighting.defaultProfile, "layered-gradient-scrim");
+		assert.deepEqual(getAllowedLightingProfiles("basalt"), [
+			"layered-gradient-scrim",
+			"darkfield-rim-hero",
+			"architectural-chiaroscuro",
+			"north-window-editorial",
+		]);
+		assert.deepEqual(getAllowedLightingProfiles(resolveLook("paper")), [
+			"swiss-industrial-tabletop",
+			"layered-gradient-scrim",
+			"north-window-editorial",
+		]);
+		assert.equal(getDefaultLightingProfile("slate"), "darkfield-rim-hero");
+		assert.equal(getDefaultLightingProfile("paper"), "swiss-industrial-tabletop");
+		assert.deepEqual(getAllowedLightingProfiles("nonexistent"), []);
+		assert.throws(() => getAllowedLightingProfiles("nonexistent", { strict: true }), /Unknown look/);
 
 		assert.throws(() => resolveDirection("sculptural", { look: "slate" }), /not compatible/);
 	});
@@ -154,6 +203,129 @@ describe("pmndre/brand N:M art directions and shared looks", () => {
 		// Calibrated luminance is preserved within 5%
 		const luma = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 		assert.ok(Math.abs(luma(tinted.rgb) - luma(base.rgb)) < 0.002, "slab luminance drifted");
+	});
+
+	it("delegates opt-in lighting profiles in studio.py to reel.lighting while preserving default grazing sun", () => {
+		const pythonBin = ["/opt/homebrew/bin/python3", "/usr/bin/python3", "python3"].find((bin) => {
+			try {
+				execFileSync(bin, ["--version"], { stdio: "ignore" });
+				return true;
+			} catch {
+				return false;
+			}
+		});
+		assert.ok(pythonBin, "python3 binary required to verify studio.py lighting hook");
+		const tmpRoot = mkdtempSync(join(tmpdir(), "pmndre-studio-lighting-"));
+		const emptyDir = join(tmpRoot, "empty");
+		const mockSkillDir = join(tmpRoot, "device-reel");
+		mkdirSync(emptyDir);
+		mkdirSync(mockSkillDir);
+		writeFileSync(
+			join(mockSkillDir, "reel.lighting.py"),
+			[
+				"def apply_lighting_profile(scene, profile_slug, *, polarity='dark', anchor=None, camera=None, screen_objects=None, chassis_objects=None, set_objects=None, device_scale=None, world_rgb=None, exposure=None, exposure_bias=0.0, side='east'):",
+				"    return {",
+				"        'profile': profile_slug,",
+				"        'polarity': polarity,",
+				"        'anchor': anchor,",
+				"        'camera': camera,",
+				"        'screen_objects': screen_objects,",
+				"        'chassis_objects': chassis_objects,",
+				"        'set_objects': set_objects,",
+				"        'device_scale': device_scale,",
+				"        'world_rgb': list(world_rgb) if world_rgb is not None else None,",
+				"        'exposure': exposure,",
+				"        'exposure_bias': exposure_bias,",
+				"        'side': side,",
+				"    }",
+				"",
+			].join("\n"),
+		);
+		try {
+			const py = [
+				"import json, os, sys, types",
+				`sys.path.insert(0, ${JSON.stringify(join(DIRECTIONS_DIR, "sculptural"))})`,
+				"import studio",
+				// Mock minimal bpy for historical fallback check
+				"class _Sock:",
+				"    def __init__(self): self.default_value = None",
+				"class _Node:",
+				"    def __init__(self): self.inputs = {'Color': _Sock(), 'Strength': _Sock()}",
+				"class _World:",
+				"    def __init__(self, name):",
+				"        self.name = name",
+				"        self.use_nodes = False",
+				"        self.node_tree = types.SimpleNamespace(nodes={'Background': _Node()})",
+				"class _Light:",
+				"    def __init__(self, name, type): self.name, self.type = name, type",
+				"class _Obj:",
+				"    def __init__(self, name, data): self.name, self.data = name, data",
+				"created = {'worlds': [], 'lights': [], 'linked': []}",
+				"studio.bpy = types.SimpleNamespace(",
+				"    data=types.SimpleNamespace(",
+				"        worlds=types.SimpleNamespace(new=lambda n: created['worlds'].append(_World(n)) or created['worlds'][-1]),",
+				"        lights=types.SimpleNamespace(new=lambda n, type='SUN': created['lights'].append(_Light(n, type)) or created['lights'][-1]),",
+				"        objects=types.SimpleNamespace(new=lambda n, d: _Obj(n, d)),",
+				"    )",
+				")",
+				"scene = types.SimpleNamespace(world=None, collection=types.SimpleNamespace(objects=types.SimpleNamespace(link=lambda o: created['linked'].append(o))))",
+				`basalt_look = studio.load_look_manifest("basalt", brand_dir=${JSON.stringify(BRAND_ROOT)})`,
+				`alabaster_look = studio.load_look_manifest("alabaster", brand_dir=${JSON.stringify(BRAND_ROOT)})`,
+				'basalt_cfg = studio.preset_from_look(basalt_look, palette_override={"bg": "#241913"})',
+				"alabaster_cfg = studio.preset_from_look(alabaster_look)",
+				// 1. Historical fallback (lighting_profile=None)
+				"sun_obj = studio.setup_world_and_light(scene, basalt_cfg)",
+				// 2. Opt-in lighting profile delegation
+				`os.environ["DEVICE_REEL_DIR"] = ${JSON.stringify(mockSkillDir)}`,
+				"basalt_res = studio.setup_world_and_light(scene, basalt_cfg, lighting_profile='layered-gradient-scrim', anchor='A', camera='C', screen_objects=['S'], chassis_objects=['CH'], set_objects=['SET'], device_scale=0.5, exposure_bias=0.15, side='west')",
+				"alabaster_res = studio.setup_world_and_light(scene, alabaster_cfg, lighting_profile='swiss-industrial-tabletop')",
+				// 3. Disallowed profile raises ValueError
+				"disallowed_err = None",
+				"try:",
+				"    studio.setup_world_and_light(scene, basalt_cfg, lighting_profile='swiss-industrial-tabletop')",
+				"except ValueError as exc:",
+				"    disallowed_err = str(exc)",
+				// 4. Missing reel.lighting.py raises FileNotFoundError
+				`os.environ["DEVICE_REEL_DIR"] = ${JSON.stringify(emptyDir)}`,
+				"missing_err = None",
+				"try:",
+				"    studio.setup_world_and_light(scene, basalt_cfg, lighting_profile='layered-gradient-scrim')",
+				"except FileNotFoundError as exc:",
+				"    missing_err = str(exc)",
+				"print(json.dumps({",
+				"    'world_name': scene.world.name,",
+				"    'sun_name': sun_obj.name,",
+				"    'basalt_world_rgb': list(basalt_cfg['world_rgb']),",
+				"    'basalt_res': basalt_res,",
+				"    'alabaster_res': alabaster_res,",
+				"    'disallowed_err': disallowed_err,",
+				"    'missing_err': missing_err,",
+				"}))",
+			].join("\n");
+			const out = execFileSync(pythonBin, ["-c", py], { encoding: "utf8" });
+			const res = JSON.parse(out);
+			assert.equal(res.world_name, "SculpturalWorld");
+			assert.equal(res.sun_name, "GrazingSun");
+			assert.equal(res.basalt_res.profile, "layered-gradient-scrim");
+			assert.equal(res.basalt_res.polarity, "dark");
+			assert.deepEqual(res.basalt_res.world_rgb, res.basalt_world_rgb);
+			assert.equal(res.basalt_res.exposure, 0.48);
+			assert.equal(res.basalt_res.exposure_bias, 0.15);
+			assert.equal(res.basalt_res.side, "west");
+			assert.equal(res.basalt_res.anchor, "A");
+			assert.equal(res.basalt_res.camera, "C");
+			assert.deepEqual(res.basalt_res.screen_objects, ["S"]);
+			assert.deepEqual(res.basalt_res.chassis_objects, ["CH"]);
+			assert.deepEqual(res.basalt_res.set_objects, ["SET"]);
+			assert.equal(res.basalt_res.device_scale, 0.5);
+			assert.equal(res.alabaster_res.profile, "swiss-industrial-tabletop");
+			assert.equal(res.alabaster_res.polarity, "light");
+			assert.equal(res.alabaster_res.exposure, 0.72);
+			assert.match(res.disallowed_err, /not allowed/);
+			assert.match(res.missing_err, /reel\.lighting\.py not found/);
+		} finally {
+			rmSync(tmpRoot, { recursive: true, force: true });
+		}
 	});
 
 	it("rejects broken direction and look manifests and dangling look references", () => {
@@ -236,6 +408,54 @@ describe("pmndre/brand N:M art directions and shared looks", () => {
 				}),
 			);
 			assert.throws(() => validateLookDir(badLookDir), /lookFile not found/);
+
+			const badLightingDir = join(root, "bad-lighting");
+			mkdirSync(badLightingDir);
+			writeFileSync(join(badLightingDir, "bad-lighting.md"), "# bad\n");
+			const baseLook = {
+				schemaVersion: 1,
+				slug: "bad-lighting",
+				name: "Bad Lighting",
+				summary: "Invalid lighting cases",
+				polarity: "dark",
+				lookFile: "bad-lighting.md",
+				palette: { bg: "#111111", raised: "#222222", ink: "#eeeeee", dim: "#888888", accent: "#5de4c7" },
+			};
+			writeFileSync(
+				join(badLightingDir, "look.json"),
+				JSON.stringify({
+					...baseLook,
+					lighting: {
+						defaultProfile: "darkfield-rim-hero",
+						allowedProfiles: ["layered-gradient-scrim"],
+					},
+				}),
+			);
+			assert.throws(() => validateLookDir(badLightingDir), /defaultProfile.*must be listed in lighting\.allowedProfiles/);
+
+			writeFileSync(
+				join(badLightingDir, "look.json"),
+				JSON.stringify({
+					...baseLook,
+					lighting: {
+						defaultProfile: "Bad_Slug",
+						allowedProfiles: ["Bad_Slug"],
+					},
+				}),
+			);
+			assert.throws(() => validateLookDir(badLightingDir), /invalid lighting profile slug/);
+
+			writeFileSync(
+				join(badLightingDir, "look.json"),
+				JSON.stringify({
+					...baseLook,
+					lighting: {
+						defaultProfile: "unknown-rig",
+						allowedProfiles: ["unknown-rig"],
+					},
+				}),
+			);
+			assert.throws(() => validateLookDir(badLightingDir), /unknown lighting profile/);
 		} finally {
 			rmSync(root, { recursive: true, force: true });
 		}

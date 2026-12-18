@@ -35,6 +35,15 @@
     "exposure": 0.48,
     "colorManagement": "AgX - Medium High Contrast"
   },
+  "lighting": {
+    "defaultProfile": "layered-gradient-scrim",
+    "allowedProfiles": [
+      "layered-gradient-scrim",
+      "darkfield-rim-hero",
+      "architectural-chiaroscuro",
+      "north-window-editorial"
+    ]
+  },
   "wallpaper": {
     "color": "#14161b",
     "description": "Monolithic matte dark basalt mineral wallpaper (rendered from studio.py, no logo clutter, tidy dark menu bar)"

@@ -62,6 +62,22 @@ export function parseDirectionAndLookSpec(spec, lookOverride = null) {
 	return { direction: raw, look: rawLook };
 }
 
+function normalizeLighting(lighting) {
+	if (!lighting || typeof lighting !== "object" || Array.isArray(lighting)) return null;
+	const allowedProfiles = Array.isArray(lighting.allowedProfiles)
+		? lighting.allowedProfiles.map((p) => String(p).trim()).filter(Boolean)
+		: [];
+	const defaultProfile =
+		typeof lighting.defaultProfile === "string" && lighting.defaultProfile.trim()
+			? lighting.defaultProfile.trim()
+			: allowedProfiles[0] || null;
+	if (!defaultProfile && allowedProfiles.length === 0) return null;
+	return {
+		defaultProfile,
+		allowedProfiles,
+	};
+}
+
 function readLookDir(dirPath, source, fallbackSlug = null) {
 	const resolvedDir = path.resolve(dirPath);
 	const manifestPath = path.join(resolvedDir, "look.json");
@@ -87,6 +103,7 @@ function readLookDir(dirPath, source, fallbackSlug = null) {
 		palette: manifest.palette || null,
 		material: manifest.material || null,
 		light: manifest.light || null,
+		lighting: normalizeLighting(manifest.lighting),
 		wallpaper: manifest.wallpaper || null,
 		manifest,
 	};
@@ -135,6 +152,32 @@ export function resolveLook(lookSpec, { rootDir = BRAND_ROOT, strict = false } =
 		throw new Error(`Unknown look "${raw}".${hint}`);
 	}
 	return null;
+}
+
+/**
+ * Returns the allowed lighting profile slugs for a shared look (`slug`, resolved look object, or path).
+ * Returns `[]` when omitted, unknown (unless `strict: true`), or when the look declares no lighting metadata.
+ */
+export function getAllowedLightingProfiles(lookSpec, { rootDir = BRAND_ROOT, strict = false } = {}) {
+	if (!lookSpec) return [];
+	const resolved =
+		typeof lookSpec === "object" && lookSpec !== null && "lighting" in lookSpec
+			? lookSpec
+			: resolveLook(lookSpec, { rootDir, strict });
+	return resolved?.lighting?.allowedProfiles ? [...resolved.lighting.allowedProfiles] : [];
+}
+
+/**
+ * Returns the default lighting profile slug for a shared look (`slug`, resolved look object, or path),
+ * or `null` when unavailable.
+ */
+export function getDefaultLightingProfile(lookSpec, { rootDir = BRAND_ROOT, strict = false } = {}) {
+	if (!lookSpec) return null;
+	const resolved =
+		typeof lookSpec === "object" && lookSpec !== null && "lighting" in lookSpec
+			? lookSpec
+			: resolveLook(lookSpec, { rootDir, strict });
+	return resolved?.lighting?.defaultProfile || null;
 }
 
 function readDirectionDir(dirPath, source, fallbackSlug = null, { rootDir = BRAND_ROOT, lookOverride = null } = {}) {
@@ -245,6 +288,7 @@ function readDirectionDir(dirPath, source, fallbackSlug = null, { rootDir = BRAN
 		lookFile,
 		lookJsonPath,
 		lookManifest: resolvedLook?.manifest || null,
+		lighting: resolvedLook?.lighting || null,
 		studioModule,
 		wallpaper,
 		preferredLook: selectedLookSlug,
@@ -329,6 +373,7 @@ export function resolveDirection(spec, { look = null, rootDir = BRAND_ROOT } = {
 				lookFile: resolvedLook?.lookFile || null,
 				lookJsonPath: resolvedLook?.manifestPath || null,
 				lookManifest: resolvedLook?.manifest || null,
+				lighting: resolvedLook?.lighting || null,
 				studioModule: null,
 				wallpaper: resolvedLook?.wallpaper ? { ...resolvedLook.wallpaper, source: "auto", renderer: null, rendererPath: null } : null,
 				preferredLook: lookOverride || null,

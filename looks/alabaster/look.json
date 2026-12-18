@@ -35,6 +35,15 @@
     "exposure": 0.72,
     "colorManagement": "AgX - Medium High Contrast"
   },
+  "lighting": {
+    "defaultProfile": "layered-gradient-scrim",
+    "allowedProfiles": [
+      "layered-gradient-scrim",
+      "swiss-industrial-tabletop",
+      "architectural-chiaroscuro",
+      "north-window-editorial"
+    ]
+  },
   "wallpaper": {
     "color": "#f4f4f2",
     "description": "Monolithic matte alabaster plaster wallpaper (rendered from studio.py, no logo clutter, tidy light menu bar)"

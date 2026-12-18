@@ -32,6 +32,13 @@ const VALID_HARMONIES = new Set([
 ]);
 const VALID_BRAND_MODES = new Set(["harmonized", "locked"]);
 const VALID_WALLPAPER_SOURCES = new Set(["auto", "generate", "system", "library", "solid"]);
+export const VALID_LIGHTING_PROFILES = new Set([
+	"layered-gradient-scrim",
+	"darkfield-rim-hero",
+	"architectural-chiaroscuro",
+	"north-window-editorial",
+	"swiss-industrial-tabletop",
+]);
 const HEX_RE = /^#[0-9a-fA-F]{6}$/;
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -108,6 +115,39 @@ export function validateLookDir(dirPath) {
 		const light = manifest.light;
 		if (typeof light.elevationDeg !== "number" || typeof light.azimuthDeg !== "number") {
 			throw new Error(`look ${expectedSlug}: light.elevationDeg and azimuthDeg must be numbers`);
+		}
+	}
+
+	if (manifest.lighting !== undefined && manifest.lighting !== null) {
+		const lighting = manifest.lighting;
+		if (typeof lighting !== "object" || Array.isArray(lighting)) {
+			throw new Error(`look ${expectedSlug}: lighting must be an object or null`);
+		}
+		if (!Array.isArray(lighting.allowedProfiles) || lighting.allowedProfiles.length === 0) {
+			throw new Error(`look ${expectedSlug}: lighting.allowedProfiles must be a non-empty array of profile slugs`);
+		}
+		const seenProfiles = new Set();
+		for (const profileSlug of lighting.allowedProfiles) {
+			if (typeof profileSlug !== "string" || !SLUG_RE.test(profileSlug)) {
+				throw new Error(`look ${expectedSlug}: invalid lighting profile slug "${profileSlug}" in lighting.allowedProfiles`);
+			}
+			if (!VALID_LIGHTING_PROFILES.has(profileSlug)) {
+				throw new Error(
+					`look ${expectedSlug}: unknown lighting profile "${profileSlug}" in lighting.allowedProfiles (valid: ${[...VALID_LIGHTING_PROFILES].join(", ")})`,
+				);
+			}
+			if (seenProfiles.has(profileSlug)) {
+				throw new Error(`look ${expectedSlug}: duplicate lighting profile "${profileSlug}" in lighting.allowedProfiles`);
+			}
+			seenProfiles.add(profileSlug);
+		}
+		if (typeof lighting.defaultProfile !== "string" || !SLUG_RE.test(lighting.defaultProfile)) {
+			throw new Error(`look ${expectedSlug}: lighting.defaultProfile must be a kebab-case profile slug`);
+		}
+		if (!seenProfiles.has(lighting.defaultProfile)) {
+			throw new Error(
+				`look ${expectedSlug}: lighting.defaultProfile "${lighting.defaultProfile}" must be listed in lighting.allowedProfiles`,
+			);
 		}
 	}
 
@@ -347,8 +387,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
 				.filter((d) => d.manifest.looks.includes(manifest.slug))
 				.map((d) => d.manifest.slug)
 				.join(",");
+			const lightingTag = manifest.lighting?.defaultProfile ? `, lighting=${manifest.lighting.defaultProfile}` : "";
 			console.log(
-				`${manifest.slug}\t(${manifest.polarity}, bg=${manifest.palette.bg}, directions=${usedBy || "-"})\t${manifest.summary}`,
+				`${manifest.slug}\t(${manifest.polarity}, bg=${manifest.palette.bg}${lightingTag}, directions=${usedBy || "-"})\t${manifest.summary}`,
 			);
 		}
 	} else if (process.argv.includes("--list")) {
