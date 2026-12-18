@@ -478,11 +478,114 @@ def _build_card_scene(job, cfg, fonts, *, width, height, samples, engine):
         )
 
     elif template in ("preview", "preview.png", "preview.webp"):
-        # Pure iconic Pine chevron monolith calibrated verbatim to render_final_basalt.py / render_r9.py
-        # (same height/width ratio = 0.576 so the E-NE -> W-SW penumbra sweeps gracefully across the slab)
-        mark_size = S * 0.34
+        # Full 16:9 Art Direction specimen sheet calibrated verbatim to render_final_basalt.py / render_r9.py:
+        # top/bottom Swiss metadata + hairlines, left typography & stepped mineral swatches,
+        # right monumental 90-degree Pine chevron monolith (height/width = 0.576) casting its E-NE -> W-SW penumbra.
+        is_light = cfg.get("name", "").lower().startswith("alabaster")
+        num_label = str(params.get("index") or ("02" if is_light else "01"))
+        title_text = str(params.get("title") or ("SCULPTURAL\nALABASTER" if is_light else "SCULPTURAL\nBASALT"))
+        kicker_text = str(params.get("kicker") or (f"{num_label} / LIGHT MONOLITH" if is_light else f"{num_label} / DARK MONOLITH"))
+        subtitle_text = str(
+            params.get("subtitle")
+            or (
+                "Raw carved mineral plaster.\nPure 90° relief, grazing E->W light."
+                if is_light
+                else "Honed volcanic basalt slab.\nPure 90° relief, grazing E->W light."
+            )
+        )
+        elev_str = f"{cfg['elevation_deg']:.1f}°"
+        top_left = str(params.get("topLeft") or f"PMNDRE  ·  ART DIRECTION {num_label}")
+        top_right = str(params.get("topRight") or f"CYCLES  ·  {elev_str} E->W  ·  0° BEVEL")
+        bot_left = str(params.get("botLeft") or "ARCHIVO 800 / JETBRAINS MONO  ·  PINE.PMND.RE")
+        bot_right = str(params.get("botRight") or "90° ORTHO  ·  MONOLITHIC MINERAL  ·  AGX")
+
+        top_bar_y = safe_t - S * 0.032
+        top_rule_y = safe_t - S * 0.076
+        bot_rule_y = safe_b + S * 0.076
+        bot_bar_y = safe_b + S * 0.018
+
+        # Top metadata bar + full-width architectural hairline
+        _add_text(
+            scene, "PrevTopL", top_left,
+            x=safe_l, y=top_bar_y, size=S * 0.025, extrude=S * 0.002,
+            material=mat_dim, font=f_mono, align_x="LEFT", align_y="BOTTOM", space_char=1.08,
+        )
+        _add_text(
+            scene, "PrevTopR", top_right,
+            x=safe_r, y=top_bar_y, size=S * 0.025, extrude=S * 0.002,
+            material=mat_dim, font=f_mono, align_x="RIGHT", align_y="BOTTOM", space_char=1.08,
+        )
+        _add_rect_block(scene, "PrevRuleTop", safe_l, top_rule_y, safe_w, S * 0.002, z0=0.0, height=S * 0.003, material=mat_dim)
+
+        # Left editorial column: kicker + sculpted Archivo Wide display title + descriptor + mineral swatches
+        _add_text(
+            scene, "PrevKicker", kicker_text,
+            x=safe_l, y=S * 0.270, size=S * 0.028, extrude=S * 0.0025,
+            material=mat_dim, font=f_mono, align_x="LEFT", align_y="BOTTOM", space_char=1.08,
+        )
+        _add_text(
+            scene, "PrevTitle", title_text,
+            x=safe_l, y=S * 0.232, size=S * 0.094, extrude=S * 0.014,
+            material=mat_ink, font=f_wide, align_x="LEFT", align_y="TOP", space_char=0.96, space_line=0.98,
+        )
+        _add_text(
+            scene, "PrevSub", subtitle_text,
+            x=safe_l, y=-S * 0.088, size=S * 0.036, extrude=S * 0.002,
+            material=mat_dim, font=f_reg, align_x="LEFT", align_y="TOP", space_line=1.34,
+        )
+
+        # 4 tactile mineral palette swatches (clean sculpted relief with generous spacing for grazing micro-shadows)
+        sw_size = S * 0.056
+        sw_gap = S * 0.072
+        sw_y = -S * 0.278
+        if is_light:
+            sw_specs = [
+                ("SLAB", mat_slab),
+                ("STONE", studio.make_mineral_material(cfg, name="SwStone", base_override=(0.68, 0.68, 0.66), roughness_override=0.90)),
+                ("DIM", mat_dim),
+                ("INK", mat_ink),
+            ]
+        else:
+            sw_specs = [
+                ("SLAB", mat_slab),
+                ("STONE", studio.make_mineral_material(cfg, name="SwStone", base_override=(0.085, 0.092, 0.115), roughness_override=0.88)),
+                ("DIM", mat_dim),
+                ("INK", mat_ink),
+            ]
+        for idx_sw, (sw_lbl, sw_mat) in enumerate(sw_specs):
+            sx = safe_l + idx_sw * (sw_size + sw_gap)
+            _add_rect_block(scene, f"Swatch_{idx_sw}", sx, sw_y, sw_size, sw_size, z0=0.0, height=S * 0.011, material=sw_mat)
+            _add_text(
+                scene, f"SwatchLbl_{idx_sw}", sw_lbl,
+                x=sx, y=sw_y - S * 0.028, size=S * 0.019, extrude=S * 0.0015,
+                material=mat_dim, font=f_mono, align_x="LEFT", align_y="BOTTOM", space_char=1.06,
+            )
+
+        # Right architectural showcase: monumental pure same-material 90-degree Pine chevron monolith
+        mark_size = S * 0.36
         relief_h = mark_size * 0.576
-        _add_chevron(scene, mat_slab, cx=frame_w * 0.08, cy=S * 0.03, size=mark_size, relief_h=relief_h)
+        _add_chevron(scene, mat_slab, cx=frame_w * 0.27, cy=S * 0.01, size=mark_size, relief_h=relief_h)
+
+        # Subtle drafting spec callout top-right of monolith zone (aligned with kicker baseline)
+        spec_callout = f"H 0.58x  ·  AZ {int(round(cfg['azimuth_deg']))}°  ·  EL {elev_str}"
+        _add_text(
+            scene, "PrevSpec", spec_callout,
+            x=safe_r, y=S * 0.270, size=S * 0.023, extrude=S * 0.002,
+            material=mat_dim, font=f_mono, align_x="RIGHT", align_y="BOTTOM", space_char=1.08,
+        )
+
+        # Bottom hairline + footer metadata bar
+        _add_rect_block(scene, "PrevRuleBot", safe_l, bot_rule_y, safe_w, S * 0.002, z0=0.0, height=S * 0.003, material=mat_dim)
+        _add_text(
+            scene, "PrevBotL", bot_left,
+            x=safe_l, y=bot_bar_y, size=S * 0.023, extrude=S * 0.002,
+            material=mat_dim, font=f_mono, align_x="LEFT", align_y="BOTTOM", space_char=1.08,
+        )
+        _add_text(
+            scene, "PrevBotR", bot_right,
+            x=safe_r, y=bot_bar_y, size=S * 0.023, extrude=S * 0.002,
+            material=mat_dim, font=f_mono, align_x="RIGHT", align_y="BOTTOM", space_char=1.08,
+        )
 
     else:
         # Outro: centered pure same-material 3D Pine chevron monolith + long E->W shadow
