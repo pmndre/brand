@@ -16,6 +16,18 @@ const DIRECTIONS_DIR = join(ROOT, "directions");
 const VALID_POLARITIES = new Set(["dark", "light", "dual"]);
 const VALID_THEMES = new Set(["dark", "light"]);
 const VALID_TRANSITIONS = new Set(["fade", "dip", "pixel", "wipe", "cover", "cut"]);
+const VALID_ENGINES = new Set(["eevee", "cycles"]);
+const VALID_HARMONIES = new Set([
+	"auto",
+	"aligned",
+	"analogous",
+	"expressive",
+	"split-complementary",
+	"complementary",
+	"complementary-full",
+	"triadic",
+]);
+const VALID_BRAND_MODES = new Set(["harmonized", "locked"]);
 const HEX_RE = /^#[0-9a-fA-F]{6}$/;
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -87,17 +99,53 @@ export function validateDirectionDir(dirPath) {
 		}
 	}
 
-	if (manifest.reel !== undefined) {
-		if (typeof manifest.reel !== "object" || manifest.reel === null) {
-			throw new Error(`${expectedSlug}: reel must be an object`);
+	const reel = manifest.reel;
+	if (!reel || typeof reel !== "object") {
+		throw new Error(`${expectedSlug}: reel object is required`);
+	}
+	if (typeof reel.look !== "string" || !SLUG_RE.test(reel.look)) {
+		throw new Error(`${expectedSlug}: reel.look must be a kebab-case look name`);
+	}
+	if (reel.lookFile !== undefined && reel.lookFile !== null) {
+		if (typeof reel.lookFile !== "string" || reel.lookFile.includes("..")) {
+			throw new Error(`${expectedSlug}: reel.lookFile must be a relative filename`);
 		}
-		if (
-			manifest.reel.preferredLook !== undefined &&
-			manifest.reel.preferredLook !== null &&
-			typeof manifest.reel.preferredLook !== "string"
-		) {
-			throw new Error(`${expectedSlug}: reel.preferredLook must be a string or null`);
+		if (reel.lookFile !== `${reel.look}.md`) {
+			throw new Error(`${expectedSlug}: reel.lookFile "${reel.lookFile}" must match "${reel.look}.md" for REEL_LOOKS discovery`);
 		}
+		const lookPath = join(resolved, reel.lookFile);
+		if (!existsSync(lookPath) || !statSync(lookPath).isFile()) {
+			throw new Error(`${expectedSlug}: reel.lookFile not found at ${lookPath}`);
+		}
+	}
+	if (!reel.engine || typeof reel.engine !== "object") {
+		throw new Error(`${expectedSlug}: reel.engine { draft, final } is required`);
+	}
+	for (const stage of ["draft", "final"]) {
+		if (!VALID_ENGINES.has(reel.engine[stage])) {
+			throw new Error(`${expectedSlug}: reel.engine.${stage} must be eevee or cycles`);
+		}
+	}
+	if (!reel.samples || typeof reel.samples !== "object") {
+		throw new Error(`${expectedSlug}: reel.samples { draft, test, final } is required`);
+	}
+	for (const stage of ["draft", "test", "final"]) {
+		const n = reel.samples[stage];
+		if (!Number.isInteger(n) || n <= 0) {
+			throw new Error(`${expectedSlug}: reel.samples.${stage} must be a positive integer`);
+		}
+	}
+	if (reel.palette !== undefined && reel.palette !== null && typeof reel.palette !== "string") {
+		throw new Error(`${expectedSlug}: reel.palette must be a string or null`);
+	}
+	if (reel.harmony !== undefined && reel.harmony !== null && !VALID_HARMONIES.has(reel.harmony)) {
+		throw new Error(`${expectedSlug}: reel.harmony must be one of ${[...VALID_HARMONIES].join(", ")}`);
+	}
+	if (reel.brandMode !== undefined && reel.brandMode !== null && !VALID_BRAND_MODES.has(reel.brandMode)) {
+		throw new Error(`${expectedSlug}: reel.brandMode must be harmonized or locked`);
+	}
+	if (reel.transition !== undefined && reel.transition !== null && !VALID_TRANSITIONS.has(reel.transition)) {
+		throw new Error(`${expectedSlug}: reel.transition must be one of ${[...VALID_TRANSITIONS].join(", ")}`);
 	}
 
 	return { dir: resolved, manifest };
@@ -126,8 +174,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
 	const results = loadAllDirections();
 	if (process.argv.includes("--list")) {
 		for (const { manifest } of results) {
+			const eng = `${manifest.reel.engine.draft}/${manifest.reel.engine.final}`;
 			console.log(
-				`${manifest.slug}\t(${manifest.polarity}, transition=${manifest.cards.defaultTransition}, look=${manifest.reel?.preferredLook || "-"})\t${manifest.summary}`,
+				`${manifest.slug}\t(${manifest.polarity}, engine=${eng}, look=${manifest.reel.look}, transition=${manifest.cards.defaultTransition})\t${manifest.summary}`,
 			);
 		}
 	} else {

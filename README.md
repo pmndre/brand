@@ -25,13 +25,13 @@ Use the verbatim SVGs — no rounding, effects, redraws, or clipped pixel blocks
 
 ## Art Directions
 
-| Slug | Polarity | Default transition | Preferred 3D look | Summary |
-| --- | --- | --- | --- | --- |
-| `swiss-flat` | `dual` | `fade` | `understated` | Baseline flat 12-column Swiss grid (`#1b1e28` / `#ededeb`) |
-| `sculptural-basalt` | `dark` | `dip` | `nocturne-desk` | Monolithic matte basalt slab, pure 90-degree relief (zero bevel), E->W grazing light |
-| `sculptural-alabaster` | `light` | `dip` | `understated` | Monolithic matte alabaster plaster twin (`pmnd.re`), zero bevel, E->W grazing light |
+| Slug | Polarity | Engine (`draft/final`) | 3D Look | Transition | Summary |
+| --- | --- | --- | --- | --- | --- |
+| `swiss-flat` | `dual` | `eevee/eevee` | `swiss-flat.md` | `fade` | Baseline flat 12-column Swiss grid (`#1b1e28` / `#ededeb`) |
+| `sculptural-basalt` | `dark` | `eevee/cycles` | `sculptural-basalt.md` | `dip` | Monolithic matte basalt slab, pure 90-degree relief (zero bevel), E->W grazing light |
+| `sculptural-alabaster` | `light` | `eevee/cycles` | `sculptural-alabaster.md` | `dip` | Monolithic matte alabaster plaster twin (`pmnd.re`), zero bevel, E->W grazing light |
 
-Each direction under `directions/<slug>/` pairs a validated `direction.json` manifest with a `cards.css` override stylesheet (and optional local assets) consumable by downstream renderers such as `pr-reel` (`--da <slug>`).
+Each direction under `directions/<slug>/` is a complete end-to-end pack: a validated `direction.json` manifest (2D cards + 3D `engine`/`samples`/`palette`/`transition`), a `cards.css` override stylesheet, and a `device-reel`-compatible `<slug>.md` studio look consumable via `REEL_LOOKS` and `pr-reel` (`resolve-da.mjs` + `compile-release.mjs --da <slug>`).
 
 ## Files
 

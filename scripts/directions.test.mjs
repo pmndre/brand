@@ -6,12 +6,17 @@ import { describe, it } from "node:test";
 import { loadAllDirections, validateDirectionDir } from "./check-directions.mjs";
 
 describe("pmndre/brand art directions", () => {
-	it("loads and validates all canonical directions", () => {
+	it("loads and validates all canonical directions with 2D cards + 3D reel specs", () => {
 		const list = loadAllDirections();
-		const slugs = list.map((d) => d.manifest.slug);
-		assert.ok(slugs.includes("swiss-flat"), "expected swiss-flat direction");
-		assert.ok(slugs.includes("sculptural-basalt"), "expected sculptural-basalt direction");
-		assert.ok(slugs.includes("sculptural-alabaster"), "expected sculptural-alabaster direction");
+		const bySlug = new Map(list.map((d) => [d.manifest.slug, d.manifest]));
+		assert.ok(bySlug.has("swiss-flat"));
+		assert.ok(bySlug.has("sculptural-basalt"));
+		assert.ok(bySlug.has("sculptural-alabaster"));
+
+		assert.deepEqual(bySlug.get("swiss-flat").reel.engine, { draft: "eevee", final: "eevee" });
+		assert.deepEqual(bySlug.get("sculptural-basalt").reel.engine, { draft: "eevee", final: "cycles" });
+		assert.deepEqual(bySlug.get("sculptural-alabaster").reel.engine, { draft: "eevee", final: "cycles" });
+		assert.equal(bySlug.get("sculptural-basalt").reel.lookFile, "sculptural-basalt.md");
 	});
 
 	it("keeps sculptural directions pure 90-degree same-material without bevel", () => {
@@ -22,11 +27,17 @@ describe("pmndre/brand art directions", () => {
 			assert.equal(da.surface.sameMaterialRelief, true);
 			assert.equal(da.surface.light.direction, "E->W");
 			assert.equal(da.cards.guides, false);
+			assert.equal(da.reel.samples.final, 64);
 		}
 	});
 
-	it("rejects mismatched slug or missing stylesheet", () => {
+	it("rejects mismatched slug, missing stylesheet, invalid engine, or missing lookFile", () => {
 		const root = mkdtempSync(join(tmpdir(), "pmndre-da-test-"));
+		const validReel = {
+			look: "test-look",
+			engine: { draft: "eevee", final: "cycles" },
+			samples: { draft: 8, test: 16, final: 64 },
+		};
 		try {
 			const badSlugDir = join(root, "alpha");
 			mkdirSync(badSlugDir);
@@ -40,6 +51,7 @@ describe("pmndre/brand art directions", () => {
 					summary: "Mismatch",
 					polarity: "dark",
 					cards: { stylesheet: "cards.css", defaultTheme: "dark", defaultTransition: "fade" },
+					reel: validReel,
 				}),
 			);
 			assert.throws(() => validateDirectionDir(badSlugDir), /does not match folder name/);
@@ -55,9 +67,44 @@ describe("pmndre/brand art directions", () => {
 					summary: "Missing CSS",
 					polarity: "light",
 					cards: { stylesheet: "missing.css", defaultTheme: "light", defaultTransition: "dip" },
+					reel: validReel,
 				}),
 			);
 			assert.throws(() => validateDirectionDir(missingCssDir), /cards\.stylesheet not found/);
+
+			const badEngineDir = join(root, "delta");
+			mkdirSync(badEngineDir);
+			writeFileSync(join(badEngineDir, "cards.css"), "/* empty */\n");
+			writeFileSync(
+				join(badEngineDir, "direction.json"),
+				JSON.stringify({
+					schemaVersion: 1,
+					slug: "delta",
+					name: "Delta",
+					summary: "Bad engine",
+					polarity: "dark",
+					cards: { stylesheet: "cards.css", defaultTheme: "dark", defaultTransition: "fade" },
+					reel: { ...validReel, engine: { draft: "eevee", final: "octane" } },
+				}),
+			);
+			assert.throws(() => validateDirectionDir(badEngineDir), /reel\.engine\.final/);
+
+			const missingLookDir = join(root, "epsilon");
+			mkdirSync(missingLookDir);
+			writeFileSync(join(missingLookDir, "cards.css"), "/* empty */\n");
+			writeFileSync(
+				join(missingLookDir, "direction.json"),
+				JSON.stringify({
+					schemaVersion: 1,
+					slug: "epsilon",
+					name: "Epsilon",
+					summary: "Missing lookFile",
+					polarity: "dark",
+					cards: { stylesheet: "cards.css", defaultTheme: "dark", defaultTransition: "fade" },
+					reel: { ...validReel, look: "epsilon", lookFile: "epsilon.md" },
+				}),
+			);
+			assert.throws(() => validateDirectionDir(missingLookDir), /reel\.lookFile not found/);
 		} finally {
 			rmSync(root, { recursive: true, force: true });
 		}
