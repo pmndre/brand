@@ -1,7 +1,7 @@
 # Look: paper
 
 Canonical Poimandre warm light paper finish (`#ededeb` ground, `#d7d7d3` raised,
-`#171922` ink, `#14967c` Pine green accent): seamless matte daylight cyclorama,
+`#171922` ink, `#14967c` brand green accent): seamless matte daylight cyclorama,
 even diffused overhead lighting, zero decorative props, and crisp UI contrast.
 
 ## Film
@@ -13,7 +13,7 @@ even diffused overhead lighting, zero decorative props, and crisp UI contrast.
 | Shot length   | 1.8–4.0 seconds                                                     |
 | Sound         | Muted `pmndre/brand` felt cues (`<= 850 Hz` LPF, `-22 dBFS` peak)   |
 | Text on film  | None on 3D shots; title cards carry chapter text                    |
-| End card      | Brand `outro.html` (`pine.pmnd.re`) via `compile-release.mjs`       |
+| End card      | Consumer product end card template                                  |
 | Delivery test | Crisp dark-mode or light-mode UI floating cleanly on matte paper    |
 
 ## Studio and light

@@ -1,22 +1,22 @@
-"""Shared Blender Cycles studio module for sculptural Poimandre directions.
+"""Shared Blender Cycles studio module for the Poimandre `sculptural` direction.
 
 Calibrated verbatim to the approved Poimandre sculptural references
-(`sculptural-basalt` / "Basalte Pur" and `sculptural-alabaster` / "Albâtre Pur"):
+(`basalt` / "Basalte Pur" and `alabaster` / "Albâtre Pur"):
   - Pure 90-degree zero-bevel mathematical extrusion
   - Identical monolithic mineral shader on slab and relief
-  - Low grazing E-NE -> W-SW sunlight (`elev ~8.2 deg`, `azim 106 deg`, `angle 15-16.5 deg`)
+  - Low grazing E-NE -> W-SW sunlight (`elev ~8.0-8.2 deg`, `azim 106 deg`, `angle 15-16.5 deg`)
   - Cycles Metal GPU + `AgX - Medium High Contrast` + OIDN `RGB_ALBEDO_NORMAL`
 
-Consumed by both:
-  1. 3D device shots (`device-reel`) — import `configure_cycles`, `make_mineral_material`,
-     `setup_world_and_light`, `add_slab` so devices rest on the exact same mineral
-     monolith under the exact same grazing light as the title cards.
-  2. Dynamic sculptural title cards & wallpapers (`render-card.py`).
+Pure generic primitives (no product-specific card layouts):
+  1. Imported by product 3D scenes (`device-reel`) and product card renderers.
+  2. Directly runnable via Blender CLI to render a clean logo-free architectural wallpaper:
+       blender -b --python studio.py -- --wallpaper out.png --look basalt --width 2560 --height 1600 --samples 32
 """
 
 import json
 import math
 import os
+import sys
 import bpy
 import bmesh
 
@@ -73,7 +73,13 @@ def load_direction_manifest(direction_dir):
 
 def load_look_manifest(look_spec=None, *, direction_dir=None, brand_dir=None):
     """Load a canonical `looks/<slug>/look.json` from a file path, slug, or env var."""
-    spec = look_spec or os.environ.get("PINE_DA_LOOK_JSON") or os.environ.get("PINE_DA_LOOK")
+    spec = (
+        look_spec
+        or os.environ.get("BRAND_LOOK_JSON")
+        or os.environ.get("BRAND_LOOK")
+        or os.environ.get("PINE_DA_LOOK_JSON")
+        or os.environ.get("PINE_DA_LOOK")
+    )
     if not spec:
         return {}
     if os.path.isfile(spec):
@@ -327,5 +333,109 @@ def extrude_polygon_2d(scene, name, points_xy, *, z0=0.0, height=0.08, material=
     return obj
 
 
+def _add_rect_block(scene, name, x, y, w, h, *, z0=0.0, height=0.08, material=None):
+    pts = [(x, y), (x + w, y), (x + w, y + h), (x, y + h)]
+    return extrude_polygon_2d(scene, name, pts, z0=z0, height=height, material=material)
+
+
+def render_wallpaper(out_path, *, cfg, width=2560, height=1600, samples=32, engine="CYCLES"):
+    """Render a quiet logo-free monolithic mineral desktop wallpaper with perimeter ledges."""
+    clear_scene()
+    scene = bpy.context.scene
+    configure_cycles(scene, samples=samples, width=width, height=height, engine=engine, exposure=cfg["exposure"])
+    setup_world_and_light(scene, cfg)
+
+    aspect = float(width) / float(height)
+    frame_h = 2.0 if aspect >= 1.0 else 2.0 / aspect
+    frame_w = 2.0 * aspect if aspect >= 1.0 else 2.0
+    S = min(frame_w, frame_h)
+
+    cam_data = bpy.data.cameras.new("OrthoCam")
+    cam_data.type = "ORTHO"
+    cam_data.ortho_scale = max(frame_w, frame_h)
+    cam_data.clip_start = 0.1
+    cam_data.clip_end = 100.0
+    cam_obj = bpy.data.objects.new("OrthoCam", cam_data)
+    cam_obj.location = (0.0, 0.0, 10.0)
+    cam_obj.rotation_euler = (0.0, 0.0, 0.0)
+    scene.collection.objects.link(cam_obj)
+    scene.camera = cam_obj
+
+    mat_slab = make_mineral_material(cfg, name="MineralSlab")
+    add_slab(scene, mat_slab, width=frame_w * 2.4, height=frame_h * 2.4, z=0.0, thickness=0.3)
+
+    _add_rect_block(scene, "WallTerraceEast", frame_w * 0.28, -frame_h * 0.60, frame_w * 0.45, frame_h * 1.20, z0=0.0, height=S * 0.022, material=mat_slab)
+    _add_rect_block(scene, "WallTerraceSouthWest", -frame_w * 0.60, -frame_h * 0.60, frame_w * 0.66, frame_h * 0.34, z0=0.0, height=S * 0.014, material=mat_slab)
+    _add_rect_block(scene, "WallPlinthNorth", -frame_w * 0.14, frame_h * 0.32, frame_w * 0.30, frame_h * 0.30, z0=0.0, height=S * 0.016, material=mat_slab)
+
+    scene.render.filepath = os.path.abspath(out_path)
+    bpy.ops.render.render(write_still=True)
+
+
+def _cli_main(argv):
+    args = argv[argv.index("--") + 1 :] if "--" in argv else []
+    opts = {"wallpaper": None, "jobs": None, "look": None, "polarity": None, "brand_dir": None, "width": 2560, "height": 1600, "samples": 32, "engine": "CYCLES"}
+    i = 0
+    while i < len(args):
+        k = args[i]
+        v = args[i + 1] if i + 1 < len(args) else None
+        if k == "--wallpaper":
+            opts["wallpaper"] = v
+            i += 2
+        elif k == "--jobs":
+            opts["jobs"] = v
+            i += 2
+        elif k == "--look":
+            opts["look"] = v
+            i += 2
+        elif k == "--polarity":
+            opts["polarity"] = v
+            i += 2
+        elif k == "--brand-dir":
+            opts["brand_dir"] = v
+            i += 2
+        elif k == "--width":
+            opts["width"] = int(v)
+            i += 2
+        elif k == "--height":
+            opts["height"] = int(v)
+            i += 2
+        elif k == "--samples":
+            opts["samples"] = int(v)
+            i += 2
+        elif k == "--engine":
+            opts["engine"] = v.upper()
+            i += 2
+        else:
+            i += 1
+
+    this_dir = os.path.dirname(os.path.abspath(__file__))
+    manifest = load_direction_manifest(this_dir)
+    if opts["jobs"]:
+        with open(opts["jobs"], "r", encoding="utf-8") as fh:
+            payload = json.load(fh)
+        width = int(payload.get("width") or opts["width"])
+        height = int(payload.get("height") or opts["height"])
+        samples = int(payload.get("samples") or opts["samples"])
+        polarity = opts["polarity"] or payload.get("polarity")
+        look_spec = opts["look"] or payload.get("lookJson") or payload.get("look") or ("alabaster" if polarity == "light" else manifest.get("defaultLook"))
+        look_manifest = load_look_manifest(look_spec, direction_dir=this_dir, brand_dir=opts["brand_dir"] or payload.get("brandDir"))
+        cfg = preset_from_manifest(manifest, polarity_override=polarity, look_manifest=look_manifest or None)
+        for job in payload.get("jobs", []):
+            render_wallpaper(job["outPath"], cfg=cfg, width=width, height=height, samples=samples, engine=opts["engine"])
+        return
+
+    if not opts["wallpaper"]:
+        raise SystemExit("studio.py: pass --wallpaper <out.png> or --jobs <jobs.json>")
+    look_spec = opts["look"] or ("alabaster" if opts["polarity"] == "light" else manifest.get("defaultLook"))
+    look_manifest = load_look_manifest(look_spec, direction_dir=this_dir, brand_dir=opts["brand_dir"])
+    cfg = preset_from_manifest(manifest, polarity_override=opts["polarity"], look_manifest=look_manifest or None)
+    render_wallpaper(opts["wallpaper"], cfg=cfg, width=opts["width"], height=opts["height"], samples=opts["samples"], engine=opts["engine"])
+
+
 def clear_scene():
     bpy.ops.wm.read_factory_settings(use_empty=True)
+
+
+if __name__ == "__main__":
+    _cli_main(sys.argv)

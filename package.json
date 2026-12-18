@@ -1,0 +1,25 @@
+{
+  "name": "@pmndre/brand",
+  "version": "1.0.0",
+  "description": "Generic brand primitives, N:M art directions, shared looks, design tokens, fonts, logos, and muted felt SFX for Poimandre (pmndre).",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./index.mjs",
+    "./sound": "./sound/pine-sound.mjs",
+    "./tokens/pine.css": "./tokens/pine.css",
+    "./tokens/pine.json": "./tokens/pine.json"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build-tokens.mjs && node scripts/build-sound.mjs",
+    "check": "node scripts/build-tokens.mjs --check && node scripts/build-sound.mjs --check && node scripts/check-directions.mjs --check",
+    "test": "node --test scripts/sound.test.mjs scripts/directions.test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pmndre/brand.git"
+  }
+}

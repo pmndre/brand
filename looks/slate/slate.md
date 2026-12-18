@@ -1,7 +1,7 @@
 # Look: slate
 
 Canonical Poimandre dark blue-slate finish (`#1b1e28` ground, `#232633` raised,
-`#d4e0ec` ink, `#5de4c7` Pine mint accent): seamless matte cyclorama, even diffused
+`#d4e0ec` ink, `#5de4c7` brand mint accent): seamless matte cyclorama, even diffused
 studio lighting, zero decorative props, and crisp 1:1 UI legibility.
 
 ## Film
@@ -13,7 +13,7 @@ studio lighting, zero decorative props, and crisp 1:1 UI legibility.
 | Shot length   | 1.8–4.0 seconds                                                     |
 | Sound         | Muted `pmndre/brand` felt cues (`<= 850 Hz` LPF, `-22 dBFS` peak)   |
 | Text on film  | None on 3D shots; title cards carry chapter text                    |
-| End card      | Brand `outro.html` (`pine.pmnd.re`) via `compile-release.mjs`       |
+| End card      | Consumer product end card template                                  |
 | Delivery test | UI fills 75–90% of frame with sharp text and neutral slate ground   |
 
 ## Studio and light
