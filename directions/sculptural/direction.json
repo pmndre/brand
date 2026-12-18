@@ -36,8 +36,8 @@
       "test": 32,
       "final": 64
     },
-    "palette": "pmndre",
-    "harmony": "aligned",
+    "palette": null,
+    "harmony": "auto",
     "brandMode": "harmonized",
     "transition": "dip",
     "soundKit": "muted",

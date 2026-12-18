@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="20" viewBox="0 0 120 20" role="img" aria-label="Alabaster palette: bg #f4f4f2, raised #e8e8e4, dim #666c7c, ink #171922, accent #14967c">
+  <rect x="0" y="0" width="40" height="20" fill="#f4f4f2"><title>bg #f4f4f2</title></rect>
+  <rect x="40" y="0" width="20" height="20" fill="#e8e8e4"><title>raised #e8e8e4</title></rect>
+  <rect x="60" y="0" width="20" height="20" fill="#666c7c"><title>dim #666c7c</title></rect>
+  <rect x="80" y="0" width="20" height="20" fill="#171922"><title>ink #171922</title></rect>
+  <rect x="100" y="0" width="20" height="20" fill="#14967c"><title>accent #14967c</title></rect>
+  <rect x="0.5" y="0.5" width="119" height="19" fill="none" stroke="#171922" stroke-opacity="0.18" stroke-width="1"/>
+</svg>

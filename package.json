@@ -14,8 +14,8 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "node scripts/build-tokens.mjs && node scripts/build-sound.mjs",
-    "check": "node scripts/build-tokens.mjs --check && node scripts/build-sound.mjs --check && node scripts/check-directions.mjs --check",
+    "build": "node scripts/build-tokens.mjs && node scripts/build-sound.mjs && node scripts/build-look-palettes.mjs",
+    "check": "node scripts/build-tokens.mjs --check && node scripts/build-sound.mjs --check && node scripts/build-look-palettes.mjs --check && node scripts/check-directions.mjs --check",
     "test": "node --test scripts/sound.test.mjs scripts/directions.test.mjs"
   },
   "repository": {

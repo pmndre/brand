@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
+import { renderLookPaletteSvg } from "./build-look-palettes.mjs";
 import { loadAllDirections, loadAllLooks, validateDirectionDir, validateLookDir } from "./check-directions.mjs";
 import {
 	BRAND_ROOT,
@@ -40,6 +42,8 @@ describe("pmndre/brand N:M art directions and shared looks", () => {
 		assert.deepEqual(sculptural.reel.engine, { draft: "eevee", final: "cycles" });
 		assert.equal(sculptural.reel.studioModule, "studio.py");
 		assert.equal(sculptural.cards.renderer, null);
+		assert.equal(sculptural.reel.palette, null);
+		assert.equal(sculptural.reel.harmony, "auto");
 		assert.equal(sculptural.reel.wallpaper.source, "generate");
 		assert.equal(sculptural.reel.wallpaper.renderer, "studio.py");
 
@@ -108,6 +112,48 @@ describe("pmndre/brand N:M art directions and shared looks", () => {
 		assert.equal(resolveLook("basalt").palette.bg, "#14161b");
 
 		assert.throws(() => resolveDirection("sculptural", { look: "slate" }), /not compatible/);
+	});
+
+	it("keeps every shared look palette.svg present and in sync with look.json", () => {
+		const looks = loadAllLooks();
+		for (const { dir, manifest } of looks) {
+			const palettePath = join(dir, "palette.svg");
+			assert.ok(existsSync(palettePath), `missing ${palettePath}`);
+			const actual = readFileSync(palettePath, "utf8");
+			assert.equal(actual, renderLookPaletteSvg(manifest), `palette drift for ${manifest.slug}`);
+		}
+	});
+
+	it("allows studio.py to tint a mineral look with a consumer-derived palette while preserving material & luminance", () => {
+		const pythonBin = ["/opt/homebrew/bin/python3", "/usr/bin/python3", "python3"].find((bin) => {
+			try {
+				execFileSync(bin, ["--version"], { stdio: "ignore" });
+				return true;
+			} catch {
+				return false;
+			}
+		});
+		assert.ok(pythonBin, "python3 binary required to verify studio.py");
+		const py = [
+			"import json, sys",
+			`sys.path.insert(0, ${JSON.stringify(join(DIRECTIONS_DIR, "sculptural"))})`,
+			"import studio",
+			`look = studio.load_look_manifest("basalt", brand_dir=${JSON.stringify(BRAND_ROOT)})`,
+			"base = studio.preset_from_look(look)",
+			'tinted = studio.preset_from_look(look, palette_override={"bg": "#241913", "ink": "#f0dfd2", "dim": "#a89282"})',
+			"print(json.dumps({'base': base, 'tinted': tinted}))",
+		].join("\n");
+		const out = execFileSync(pythonBin, ["-c", py], { encoding: "utf8" });
+		const { base, tinted } = JSON.parse(out);
+		assert.equal(tinted.roughness, base.roughness);
+		assert.equal(tinted.bump_strength, base.bump_strength);
+		assert.equal(tinted.elevation_deg, base.elevation_deg);
+		// Warm ochre tint shifts red channel above blue on both slab and world ambient
+		assert.ok(tinted.rgb[0] > tinted.rgb[2], `expected warm slab tint, got ${tinted.rgb}`);
+		assert.ok(tinted.world_rgb[0] > tinted.world_rgb[2], `expected warm world tint, got ${tinted.world_rgb}`);
+		// Calibrated luminance is preserved within 5%
+		const luma = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+		assert.ok(Math.abs(luma(tinted.rgb) - luma(base.rgb)) < 0.002, "slab luminance drifted");
 	});
 
 	it("rejects broken direction and look manifests and dangling look references", () => {

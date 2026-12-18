@@ -16,9 +16,83 @@ Pure generic primitives (no product-specific card layouts):
 import json
 import math
 import os
+import re
 import sys
-import bpy
-import bmesh
+
+try:
+    import bpy
+    import bmesh
+except ImportError:  # pragma: no cover - allows pure-Python preset tests outside Blender
+    bpy = None
+    bmesh = None
+
+
+_HEX_RE = re.compile(r"^#?([0-9a-fA-F]{6})$")
+
+
+def _srgb_channel_to_linear(c):
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def srgb_hex_to_linear(value):
+    """Convert a `#rrggbb` sRGB hex color (or 3-number linear RGB tuple) to linear `(r, g, b)`."""
+    if isinstance(value, (list, tuple)) and len(value) == 3:
+        return tuple(max(0.0, min(1.0, float(v))) for v in value)
+    if not isinstance(value, str):
+        return None
+    m = _HEX_RE.match(value.strip())
+    if not m:
+        return None
+    h = m.group(1)
+    return (
+        _srgb_channel_to_linear(int(h[0:2], 16) / 255.0),
+        _srgb_channel_to_linear(int(h[2:4], 16) / 255.0),
+        _srgb_channel_to_linear(int(h[4:6], 16) / 255.0),
+    )
+
+
+def _linear_luma(rgb):
+    return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]
+
+
+def _tint_preserving_luma(base_rgb, target_rgb):
+    """Apply `target_rgb`'s linear chromaticity while preserving `base_rgb`'s AgX-calibrated luminance."""
+    base_y = _linear_luma(base_rgb)
+    target_y = _linear_luma(target_rgb)
+    if target_y <= 1e-6 or base_y <= 1e-6:
+        return base_rgb
+    scale = base_y / target_y
+    tinted = tuple(c * scale for c in target_rgb)
+    peak = max(tinted)
+    if peak > 1.0:
+        tinted = tuple(c / peak for c in tinted)
+    return tuple(round(max(0.0, min(1.0, c)), 6) for c in tinted)
+
+
+def apply_palette_override(cfg, palette_override=None):
+    """Tint a Cycles preset with a consumer-derived palette (`{ bg, ink, dim, accent }`).
+
+    Preserves the look's mineral texture (grain, roughness, bump) and calibrated AgX luminance
+    so `material-theme-builder` release palettes can tint `basalt`/`alabaster` without crushing
+    blacks or clipping highlights.
+    """
+    if not isinstance(palette_override, dict) or not palette_override:
+        return cfg
+    out = dict(cfg)
+    bg_lin = srgb_hex_to_linear(palette_override.get("bg"))
+    if bg_lin is not None:
+        out["rgb"] = _tint_preserving_luma(out["rgb"], bg_lin)
+        out["world_rgb"] = _tint_preserving_luma(out["world_rgb"], bg_lin)
+    ink_lin = srgb_hex_to_linear(palette_override.get("ink") or palette_override.get("text"))
+    if ink_lin is not None:
+        out["ink_rgb"] = _tint_preserving_luma(out["ink_rgb"], ink_lin)
+    dim_lin = srgb_hex_to_linear(palette_override.get("dim"))
+    if dim_lin is not None:
+        out["dim_rgb"] = _tint_preserving_luma(out["dim_rgb"], dim_lin)
+    accent_lin = srgb_hex_to_linear(palette_override.get("accent") or palette_override.get("brand"))
+    if accent_lin is not None:
+        out["accent_rgb"] = tuple(round(c, 6) for c in accent_lin)
+    return out
 
 
 PRESETS = {
@@ -104,7 +178,7 @@ def load_look_manifest(look_spec=None, *, direction_dir=None, brand_dir=None):
     return {}
 
 
-def preset_from_look(look_manifest=None, *, polarity_override=None):
+def preset_from_look(look_manifest=None, *, polarity_override=None, palette_override=None):
     """Build a Cycles studio preset from a canonical `look.json` manifest (N:M registry)."""
     look = look_manifest or {}
     pol = polarity_override or look.get("polarity") or "dark"
@@ -149,13 +223,17 @@ def preset_from_look(look_manifest=None, *, polarity_override=None):
         cfg["world_strength"] = float(light["worldStrength"])
     if isinstance(light.get("exposure"), (int, float)):
         cfg["exposure"] = float(light["exposure"])
-    return cfg
+    return apply_palette_override(cfg, palette_override)
 
 
-def preset_from_manifest(manifest=None, polarity_override=None, *, look_manifest=None):
+def preset_from_manifest(manifest=None, polarity_override=None, *, look_manifest=None, palette_override=None):
     """Resolve a Cycles preset from a look manifest (preferred) or legacy direction manifest."""
     if look_manifest:
-        return preset_from_look(look_manifest, polarity_override=polarity_override)
+        return preset_from_look(
+            look_manifest,
+            polarity_override=polarity_override,
+            palette_override=palette_override,
+        )
     manifest = manifest or {}
     pol = polarity_override or manifest.get("polarity") or "dark"
     if pol not in PRESETS:
@@ -168,7 +246,7 @@ def preset_from_manifest(manifest=None, polarity_override=None, *, look_manifest
         cfg["azimuth_deg"] = float(light["azimuthDeg"])
     if isinstance(light.get("angularSpreadDeg"), (int, float)):
         cfg["spread_deg"] = float(light["angularSpreadDeg"])
-    return cfg
+    return apply_palette_override(cfg, palette_override)
 
 
 def configure_cycles(scene, *, samples=64, width=1280, height=720, engine="CYCLES", exposure=0.0):
@@ -374,7 +452,22 @@ def render_wallpaper(out_path, *, cfg, width=2560, height=1600, samples=32, engi
 
 def _cli_main(argv):
     args = argv[argv.index("--") + 1 :] if "--" in argv else []
-    opts = {"wallpaper": None, "jobs": None, "look": None, "polarity": None, "brand_dir": None, "width": 2560, "height": 1600, "samples": 32, "engine": "CYCLES"}
+    opts = {
+        "wallpaper": None,
+        "jobs": None,
+        "look": None,
+        "polarity": None,
+        "brand_dir": None,
+        "bg": None,
+        "ink": None,
+        "dim": None,
+        "accent": None,
+        "palette_json": None,
+        "width": 2560,
+        "height": 1600,
+        "samples": 32,
+        "engine": "CYCLES",
+    }
     i = 0
     while i < len(args):
         k = args[i]
@@ -394,6 +487,21 @@ def _cli_main(argv):
         elif k == "--brand-dir":
             opts["brand_dir"] = v
             i += 2
+        elif k == "--bg":
+            opts["bg"] = v
+            i += 2
+        elif k == "--ink":
+            opts["ink"] = v
+            i += 2
+        elif k == "--dim":
+            opts["dim"] = v
+            i += 2
+        elif k == "--accent":
+            opts["accent"] = v
+            i += 2
+        elif k == "--palette-json":
+            opts["palette_json"] = v
+            i += 2
         elif k == "--width":
             opts["width"] = int(v)
             i += 2
@@ -409,6 +517,18 @@ def _cli_main(argv):
         else:
             i += 1
 
+    cli_palette = {}
+    if opts["palette_json"]:
+        raw = opts["palette_json"]
+        if os.path.isfile(raw):
+            with open(raw, "r", encoding="utf-8") as fh:
+                cli_palette = json.load(fh)
+        else:
+            cli_palette = json.loads(raw)
+    for key in ("bg", "ink", "dim", "accent"):
+        if opts[key]:
+            cli_palette[key] = opts[key]
+
     this_dir = os.path.dirname(os.path.abspath(__file__))
     manifest = load_direction_manifest(this_dir)
     if opts["jobs"]:
@@ -420,7 +540,14 @@ def _cli_main(argv):
         polarity = opts["polarity"] or payload.get("polarity")
         look_spec = opts["look"] or payload.get("lookJson") or payload.get("look") or ("alabaster" if polarity == "light" else manifest.get("defaultLook"))
         look_manifest = load_look_manifest(look_spec, direction_dir=this_dir, brand_dir=opts["brand_dir"] or payload.get("brandDir"))
-        cfg = preset_from_manifest(manifest, polarity_override=polarity, look_manifest=look_manifest or None)
+        palette_override = dict(payload.get("palette") or {})
+        palette_override.update(cli_palette)
+        cfg = preset_from_manifest(
+            manifest,
+            polarity_override=polarity,
+            look_manifest=look_manifest or None,
+            palette_override=palette_override or None,
+        )
         for job in payload.get("jobs", []):
             render_wallpaper(job["outPath"], cfg=cfg, width=width, height=height, samples=samples, engine=opts["engine"])
         return
@@ -429,7 +556,12 @@ def _cli_main(argv):
         raise SystemExit("studio.py: pass --wallpaper <out.png> or --jobs <jobs.json>")
     look_spec = opts["look"] or ("alabaster" if opts["polarity"] == "light" else manifest.get("defaultLook"))
     look_manifest = load_look_manifest(look_spec, direction_dir=this_dir, brand_dir=opts["brand_dir"])
-    cfg = preset_from_manifest(manifest, polarity_override=opts["polarity"], look_manifest=look_manifest or None)
+    cfg = preset_from_manifest(
+        manifest,
+        polarity_override=opts["polarity"],
+        look_manifest=look_manifest or None,
+        palette_override=cli_palette or None,
+    )
     render_wallpaper(opts["wallpaper"], cfg=cfg, width=opts["width"], height=opts["height"], samples=opts["samples"], engine=opts["engine"])
 
 
