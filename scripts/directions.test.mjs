@@ -4,6 +4,17 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { loadAllDirections, loadAllLooks, validateDirectionDir, validateLookDir } from "./check-directions.mjs";
+import {
+	BRAND_ROOT,
+	DIRECTIONS_DIR,
+	FONTS_DIR,
+	LOOKS_DIR,
+	listDirections,
+	listLooks,
+	parseDirectionAndLookSpec,
+	resolveDirection,
+	resolveLook,
+} from "../index.mjs";
 
 describe("pmndre/brand N:M art directions and shared looks", () => {
 	it("loads and validates all canonical directions and shared looks", () => {
@@ -28,9 +39,9 @@ describe("pmndre/brand N:M art directions and shared looks", () => {
 		assert.equal(sculptural.defaultLook, "basalt");
 		assert.deepEqual(sculptural.reel.engine, { draft: "eevee", final: "cycles" });
 		assert.equal(sculptural.reel.studioModule, "studio.py");
-		assert.equal(sculptural.cards.renderer, "render-card.py");
+		assert.equal(sculptural.cards.renderer, null);
 		assert.equal(sculptural.reel.wallpaper.source, "generate");
-		assert.equal(sculptural.reel.wallpaper.renderer, "render-card.py");
+		assert.equal(sculptural.reel.wallpaper.renderer, "studio.py");
 
 		const swiss = daBySlug.get("swiss-flat");
 		assert.deepEqual(swiss.looks, ["slate", "paper", "basalt", "alabaster"]);
@@ -58,6 +69,41 @@ describe("pmndre/brand N:M art directions and shared looks", () => {
 		assert.equal(da.surface.lightDirection, "E->W");
 		assert.equal(da.cards.guides, false);
 		assert.equal(da.reel.samples.final, 64);
+	});
+
+	it("exposes a clean zero-dependency ESM API from index.mjs for product consumers", () => {
+		assert.ok(BRAND_ROOT.endsWith("decouple-package") || BRAND_ROOT.endsWith("brand"));
+		assert.ok(DIRECTIONS_DIR.endsWith("directions"));
+		assert.ok(LOOKS_DIR.endsWith("looks"));
+		assert.ok(FONTS_DIR.endsWith("fonts"));
+
+		assert.deepEqual(
+			listDirections().map((d) => d.slug),
+			["sculptural", "swiss-flat"],
+		);
+		assert.deepEqual(
+			listLooks().map((l) => l.slug),
+			["alabaster", "basalt", "paper", "slate"],
+		);
+
+		assert.deepEqual(parseDirectionAndLookSpec("sculptural/alabaster"), { direction: "sculptural", look: "alabaster" });
+		assert.deepEqual(parseDirectionAndLookSpec("sculptural-basalt"), { direction: "sculptural", look: "basalt" });
+
+		const resolved = resolveDirection("sculptural", { look: "alabaster" });
+		assert.equal(resolved.slug, "sculptural");
+		assert.equal(resolved.look, "alabaster");
+		assert.equal(resolved.polarity, "light");
+		assert.ok(resolved.studioModule.endsWith("studio.py"));
+		assert.ok(resolved.lookFile.endsWith("alabaster.md"));
+		assert.ok(resolved.lookJsonPath.endsWith("look.json"));
+		assert.equal(resolved.wallpaper.color, "#f4f4f2");
+
+		const shared = resolveDirection("swiss-flat", { look: "basalt" });
+		assert.equal(shared.slug, "swiss-flat");
+		assert.equal(shared.look, "basalt");
+		assert.equal(resolveLook("basalt").palette.bg, "#14161b");
+
+		assert.throws(() => resolveDirection("sculptural", { look: "slate" }), /not compatible/);
 	});
 
 	it("rejects broken direction and look manifests and dangling look references", () => {

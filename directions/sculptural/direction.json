@@ -14,7 +14,7 @@
   },
   "cards": {
     "stylesheet": "cards.css",
-    "renderer": "render-card.py",
+    "renderer": null,
     "defaultTheme": "dark",
     "defaultTransition": "dip",
     "bgDark": "#14161b",
@@ -40,7 +40,7 @@
     "soundKit": "muted",
     "wallpaper": {
       "source": "generate",
-      "renderer": "render-card.py"
+      "renderer": "studio.py"
     }
   }
 }

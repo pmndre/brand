@@ -42,10 +42,11 @@ Use the verbatim SVGs — no rounding, effects, redraws, or clipped pixel blocks
 ## Files
 
 ```text
+├── index.mjs       Zero-dependency ESM resolver (listDirections, listLooks, resolveDirection)
 ├── logos/          Verbatim dark & light SVGs
 ├── fonts/          Local variable .woff2 (Archivo, JetBrains Mono)
 ├── tokens/         Source of truth (pine.json), generated CSS & W3C DTCG 2025.10
-├── directions/     Visual systems & render pipelines (swiss-flat, sculptural)
+├── directions/     Generic visual systems & Cycles studio primitives (swiss-flat, sculptural)
 ├── looks/          Shared material, lighting & palette finishes (basalt, alabaster, slate, paper)
 ├── sound/          Procedural felt-cue synth (pine-sound.mjs) & wav/ one-shots
 ├── design-system/  Standalone Pine Design brand sheet
