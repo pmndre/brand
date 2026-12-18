@@ -32,12 +32,14 @@ Use the verbatim SVGs — no rounding, effects, redraws, or clipped pixel blocks
 
 ## Shared Looks
 
-| Look | Polarity | Ground | Used by directions | Studio guide |
-| --- | --- | --- | --- | --- |
-| `basalt` | `dark` | `#14161b` | `sculptural`, `swiss-flat` | `looks/basalt/basalt.md` |
-| `alabaster` | `light` | `#f4f4f2` | `sculptural`, `swiss-flat` | `looks/alabaster/alabaster.md` |
-| `slate` | `dark` | `#1b1e28` | `swiss-flat` | `looks/slate/slate.md` |
-| `paper` | `light` | `#ededeb` | `swiss-flat` | `looks/paper/paper.md` |
+Default material, lighting, and palette finishes — consumers (e.g. `material-theme-builder` release pipelines) can derive or tint the base palette while keeping the look's material and lighting intact.
+
+| Look | Polarity | Palette | Ground | Used by directions | Studio guide |
+| --- | --- | :---: | --- | --- | --- |
+| `basalt` | `dark` | <img alt="Basalt palette" src="looks/basalt/palette.svg" width="120" height="20"> | `#14161b` | `sculptural`, `swiss-flat` | `looks/basalt/basalt.md` |
+| `alabaster` | `light` | <img alt="Alabaster palette" src="looks/alabaster/palette.svg" width="120" height="20"> | `#f4f4f2` | `sculptural`, `swiss-flat` | `looks/alabaster/alabaster.md` |
+| `slate` | `dark` | <img alt="Slate palette" src="looks/slate/palette.svg" width="120" height="20"> | `#1b1e28` | `swiss-flat` | `looks/slate/slate.md` |
+| `paper` | `light` | <img alt="Paper palette" src="looks/paper/palette.svg" width="120" height="20"> | `#ededeb` | `swiss-flat` | `looks/paper/paper.md` |
 
 ## Files
 
@@ -62,6 +64,8 @@ node scripts/build-tokens.mjs
 node scripts/build-tokens.mjs --check
 node scripts/build-sound.mjs
 node scripts/build-sound.mjs --check
+node scripts/build-look-palettes.mjs
+node scripts/build-look-palettes.mjs --check
 node scripts/check-directions.mjs --check
 node --test scripts/sound.test.mjs scripts/directions.test.mjs
 ```

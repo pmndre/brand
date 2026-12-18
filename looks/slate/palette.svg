@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="20" viewBox="0 0 120 20" role="img" aria-label="Slate palette: bg #1b1e28, raised #232633, dim #9ca2c2, ink #d4e0ec, accent #5de4c7">
+  <rect x="0" y="0" width="40" height="20" fill="#1b1e28"><title>bg #1b1e28</title></rect>
+  <rect x="40" y="0" width="20" height="20" fill="#232633"><title>raised #232633</title></rect>
+  <rect x="60" y="0" width="20" height="20" fill="#9ca2c2"><title>dim #9ca2c2</title></rect>
+  <rect x="80" y="0" width="20" height="20" fill="#d4e0ec"><title>ink #d4e0ec</title></rect>
+  <rect x="100" y="0" width="20" height="20" fill="#5de4c7"><title>accent #5de4c7</title></rect>
+  <rect x="0.5" y="0.5" width="119" height="19" fill="none" stroke="#d4e0ec" stroke-opacity="0.24" stroke-width="1"/>
+</svg>
