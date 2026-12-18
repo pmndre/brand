@@ -20,7 +20,18 @@ Use the verbatim SVGs — no rounding, effects, redraws, or clipped pixel blocks
 - **Typography** — variable `Archivo` + `JetBrains Mono`.
 - **Adaptive palettes** — [material-theme-builder](https://github.com/abernier/material-theme-builder) + Google MCU.
 - **Quiet motion** — cross-fade default, subtractive title cards.
+- **Art directions (`directions/`)** — named visual packs (`swiss-flat`, `sculptural-basalt`, `sculptural-alabaster`) shared across social, web, and video cards.
 - **Muted sound** — low-pitched, damped, discreet felt cues (`<= 850 Hz` 4th-order LPF, `-22 dBFS` peak; never sharp, bright, clicky, or metallic).
+
+## Art Directions
+
+| Slug | Polarity | Default transition | Preferred 3D look | Summary |
+| --- | --- | --- | --- | --- |
+| `swiss-flat` | `dual` | `fade` | `understated` | Baseline flat 12-column Swiss grid (`#1b1e28` / `#ededeb`) |
+| `sculptural-basalt` | `dark` | `dip` | `nocturne-desk` | Monolithic matte basalt slab, pure 90-degree relief (zero bevel), E->W grazing light |
+| `sculptural-alabaster` | `light` | `dip` | `understated` | Monolithic matte alabaster plaster twin (`pmnd.re`), zero bevel, E->W grazing light |
+
+Each direction under `directions/<slug>/` pairs a validated `direction.json` manifest with a `cards.css` override stylesheet (and optional local assets) consumable by downstream renderers such as `pr-reel` (`--da <slug>`).
 
 ## Files
 
@@ -34,6 +45,9 @@ Use the verbatim SVGs — no rounding, effects, redraws, or clipped pixel blocks
 | `sound/wav/*.wav` | Generated canonical one-shot UI cues (48 kHz 16-bit stereo) |
 | `scripts/build-sound.mjs` | One-shot WAV kit generator & acoustic validator |
 | `scripts/sound.test.mjs` | Sound-design unit & spectral-rolloff test suite |
+| `directions/<slug>/` | Canonical art direction manifests (`direction.json`) and card stylesheets (`cards.css`) |
+| `scripts/check-directions.mjs` | Art direction schema & asset validator (`--list`, `--check`) |
+| `scripts/directions.test.mjs` | Art direction validation test suite |
 | `fonts/` | Local variable `.woff2` (`archivo`, `jetbrains-mono`) |
 | `logos/` | Verbatim Dark / Light SVGs |
 | `design-system/pine-brand.html` | Standalone Pine Design brand sheet |
@@ -47,7 +61,8 @@ node scripts/build-tokens.mjs
 node scripts/build-tokens.mjs --check
 node scripts/build-sound.mjs
 node scripts/build-sound.mjs --check
-node --test scripts/sound.test.mjs
+node scripts/check-directions.mjs --check
+node --test scripts/sound.test.mjs scripts/directions.test.mjs
 ```
 
 - **CSS / Pine Design** — load `tokens/pine.css`.
