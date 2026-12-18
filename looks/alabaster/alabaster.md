@@ -15,7 +15,7 @@ mineral light ground under `swiss-flat`.
 | Shot length   | 2.0–4.0 seconds                                                     |
 | Sound         | Muted `pmndre/brand` felt cues (`<= 850 Hz` LPF, `-22 dBFS` peak)   |
 | Text on film  | None on 3D shots; title cards carry typography                      |
-| End card      | Brand `outro.html` with `--direction sculptural --look alabaster`   |
+| End card      | Consumer product end card template (`--direction sculptural --look alabaster`) |
 | Delivery test | Airy white-on-white alabaster relief and soft long shadow with crisp dark UI contrast |
 
 ## Studio and light
@@ -23,6 +23,7 @@ mineral light ground under `swiss-flat`.
 | Field    | Value                                                                                     |
 | -------- | ----------------------------------------------------------------------------------------- |
 | Backdrop | Monolithic matte alabaster plaster slab (`#f4f4f2`, linear `(0.87, 0.87, 0.855)`, roughness `0.84–0.92`, subtle plaster micro-bump `0.022`, zero bevels, identical shader on slab and relief blocks) |
+| Relief   | 3D extrusion and grazing shadows are reserved strictly for centerpieces (brand mark/wordmark, monumental index, display titles). All pixel blocks of a logo stay strictly coplanar at uniform height (never self-shadowing across top faces). All metadata, kickers, body copy, and hairline rules stay flush at level 0 with zero shadow |
 | Lights   | Primary low horizontal grazing Sun from E-NE -> W-SW (`elevation 8.0°`, `azimuth 106°`, angular diameter `16.5°`, energy `4.6`, daylight `(1.0, 0.992, 0.975)`) casting long luminous architectural penumbras |
 | World    | Soft warm-neutral alabaster ambient `rgb (0.90, 0.905, 0.92)`, strength `0.52`            |
 | Exposure | `+0.72 EV` with `AgX - Medium High Contrast` and OpenImageDenoise (`RGB_ALBEDO_NORMAL`)   |
