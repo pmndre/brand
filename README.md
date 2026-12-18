@@ -20,6 +20,7 @@ Use the verbatim SVGs — no rounding, effects, redraws, or clipped pixel blocks
 - **Typography** — variable `Archivo` + `JetBrains Mono`.
 - **Adaptive palettes** — [material-theme-builder](https://github.com/abernier/material-theme-builder) + Google MCU.
 - **Quiet motion** — cross-fade default, subtractive title cards.
+- **Muted sound** — low-pitched, damped, discreet felt cues (`<= 850 Hz` 4th-order LPF, `-22 dBFS` peak; never sharp, bright, clicky, or metallic).
 
 ## Files
 
@@ -29,6 +30,10 @@ Use the verbatim SVGs — no rounding, effects, redraws, or clipped pixel blocks
 | `tokens/pine.css` | Generated CSS custom properties (`dark` / `light`) |
 | `tokens/pine.{dark,light}.tokens.json` | Generated W3C DTCG 2025.10 files (Figma Variables, Style Dictionary, Pine Design) |
 | `scripts/build-tokens.mjs` | Generator & DTCG validator |
+| `sound/pine-sound.mjs` | Zero-dependency procedural SFX synthesizer & timeline CLI |
+| `sound/wav/*.wav` | Generated canonical one-shot UI cues (48 kHz 16-bit stereo) |
+| `scripts/build-sound.mjs` | One-shot WAV kit generator & acoustic validator |
+| `scripts/sound.test.mjs` | Sound-design unit & spectral-rolloff test suite |
 | `fonts/` | Local variable `.woff2` (`archivo`, `jetbrains-mono`) |
 | `logos/` | Verbatim Dark / Light SVGs |
 | `design-system/pine-brand.html` | Standalone Pine Design brand sheet |
@@ -40,7 +45,15 @@ Edit `tokens/pine.json`, then rebuild and verify:
 ```sh
 node scripts/build-tokens.mjs
 node scripts/build-tokens.mjs --check
+node scripts/build-sound.mjs
+node scripts/build-sound.mjs --check
+node --test scripts/sound.test.mjs
 ```
 
 - **CSS / Pine Design** — load `tokens/pine.css`.
 - **Figma Variables** — drag `tokens/pine.dark.tokens.json` and `tokens/pine.light.tokens.json` into a collection for native `dark` / `light` modes.
+- **Sound Design** — play static one-shots from `sound/wav/*.wav` (`tap`, `key`, `toggle-on`, `toggle-off`, `press`, `release`, `confirm`, `undo`, `redo`, `morph-in`, `morph-out`, `scroll-tick`), import `sound/pine-sound.mjs`, or render a synchronized timeline WAV via CLI:
+
+```sh
+node sound/pine-sound.mjs --timeline events.json --out sfx.wav
+```
