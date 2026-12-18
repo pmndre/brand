@@ -24,6 +24,14 @@
     "dimRgb": [0.08, 0.095, 0.145]
   },
   "light": null,
+  "lighting": {
+    "defaultProfile": "swiss-industrial-tabletop",
+    "allowedProfiles": [
+      "swiss-industrial-tabletop",
+      "layered-gradient-scrim",
+      "north-window-editorial"
+    ]
+  },
   "wallpaper": {
     "color": "#ededeb",
     "description": "Flat matte warm paper (#ededeb) wallpaper, tidy light menu bar"

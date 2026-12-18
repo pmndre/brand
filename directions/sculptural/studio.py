@@ -13,6 +13,8 @@ Pure generic primitives (no product-specific card layouts):
        blender -b --python studio.py -- --wallpaper out.png --look basalt --width 2560 --height 1600 --samples 32
 """
 
+import importlib.util
+import inspect
 import json
 import math
 import os
@@ -98,6 +100,7 @@ def apply_palette_override(cfg, palette_override=None):
 PRESETS = {
     "dark": {
         "name": "BasaltMono",
+        "polarity": "dark",
         "rgb": (0.032, 0.035, 0.044),
         "grain_var": 0.028,
         "roughness": 0.82,
@@ -117,6 +120,7 @@ PRESETS = {
     },
     "light": {
         "name": "AlabasterMono",
+        "polarity": "light",
         "rgb": (0.87, 0.87, 0.855),
         "grain_var": 0.015,
         "roughness": 0.90,
@@ -185,10 +189,17 @@ def preset_from_look(look_manifest=None, *, polarity_override=None, palette_over
     if pol not in PRESETS:
         pol = "dark"
     cfg = dict(PRESETS[pol])
+    cfg["polarity"] = pol
     if look.get("slug"):
         cfg["look_slug"] = str(look["slug"])
     if look.get("name"):
         cfg["name"] = f"{look['name']}Mono"
+    lighting = look.get("lighting")
+    if isinstance(lighting, dict):
+        cfg["lighting"] = {
+            "defaultProfile": lighting.get("defaultProfile"),
+            "allowedProfiles": list(lighting.get("allowedProfiles") or []),
+        }
     mat = look.get("material") or {}
     if isinstance(mat.get("rgb"), list) and len(mat["rgb"]) == 3:
         cfg["rgb"] = tuple(float(v) for v in mat["rgb"])
@@ -348,29 +359,183 @@ def make_mineral_material(cfg, *, name=None, base_override=None, roughness_overr
     return mat
 
 
-def setup_world_and_light(scene, cfg):
-    world = bpy.data.worlds.new("SculpturalWorld")
-    scene.world = world
-    world.use_nodes = True
-    bg = world.node_tree.nodes.get("Background")
-    if bg:
-        bg.inputs["Color"].default_value = (*cfg["world_rgb"], 1.0)
-        bg.inputs["Strength"].default_value = cfg["world_strength"]
+_SIDE_ALIASES = {
+    "east": "right",
+    "west": "left",
+    "right": "right",
+    "left": "left",
+}
 
-    # Low grazing E-NE -> W-SW sun matching approved render_final_basalt.py / render_r9.py
-    sun_data = bpy.data.lights.new("GrazingSun", type="SUN")
-    sun_data.energy = cfg["sun_energy"]
-    sun_data.color = cfg["sun_rgb"]
-    sun_data.angle = math.radians(cfg["spread_deg"])
-    sun_obj = bpy.data.objects.new("GrazingSun", sun_data)
-    sun_obj.location = (0.0, 0.0, 10.0)
-    sun_obj.rotation_euler = (
-        math.radians(90.0 - cfg["elevation_deg"]),
-        0.0,
-        math.radians(cfg["azimuth_deg"]),
+
+def _normalize_lighting_side(side):
+    if side is None:
+        return None
+    key = str(side).strip().lower()
+    return _SIDE_ALIASES.get(key, side)
+
+
+def _infer_polarity(cfg):
+    if isinstance(cfg, dict):
+        pol = cfg.get("polarity")
+        if pol in ("dark", "light"):
+            return pol
+        slug = str(cfg.get("look_slug") or "").strip().lower()
+        if slug in ("alabaster", "paper"):
+            return "light"
+        if slug in ("basalt", "slate"):
+            return "dark"
+        rgb = cfg.get("rgb")
+        if isinstance(rgb, (list, tuple)) and len(rgb) == 3:
+            return "light" if _linear_luma(rgb) >= 0.3 else "dark"
+    return "dark"
+
+
+def _resolve_reel_lighting_path(device_reel_dir=None):
+    env_dir = device_reel_dir or os.environ.get("DEVICE_REEL_DIR")
+    if env_dir:
+        expanded = os.path.expanduser(str(env_dir).strip())
+        candidate = expanded if os.path.isfile(expanded) else os.path.join(expanded, "reel.lighting.py")
+        if os.path.isfile(candidate):
+            return candidate
+        raise FileNotFoundError(
+            f"reel.lighting.py not found at {candidate} (from DEVICE_REEL_DIR={env_dir!r})."
+        )
+    default_path = os.path.expanduser(
+        os.path.join("~", ".agents", "skills", "device-reel", "reel.lighting.py")
     )
-    scene.collection.objects.link(sun_obj)
-    return sun_obj
+    if os.path.isfile(default_path):
+        return default_path
+    raise FileNotFoundError(
+        f"reel.lighting.py not found at {default_path}. "
+        "Install the device-reel skill or set DEVICE_REEL_DIR."
+    )
+
+
+def _load_reel_lighting_module(device_reel_dir=None):
+    module_path = _resolve_reel_lighting_path(device_reel_dir=device_reel_dir)
+    spec = importlib.util.spec_from_file_location("reel_lighting", module_path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Could not load lighting module from {module_path}")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    if not hasattr(mod, "apply_lighting_profile"):
+        raise AttributeError(
+            f"Lighting module {module_path} does not define apply_lighting_profile"
+        )
+    return mod
+
+
+def setup_world_and_light(
+    scene,
+    cfg,
+    *,
+    lighting_profile=None,
+    anchor=None,
+    camera=None,
+    screen_objects=None,
+    chassis_objects=None,
+    set_objects=None,
+    device_scale=None,
+    exposure_bias=0.0,
+    side="east",
+):
+    """Configure studio world and lighting for the `sculptural` direction.
+
+    When `lighting_profile` is `None` (or `"none"`/empty), preserves the historical
+    `SculpturalWorld` + `GrazingSun` setup (used by `render_wallpaper` and title cards).
+    When `lighting_profile` is provided, delegates rig construction to `device-reel`'s
+    `reel.lighting.apply_lighting_profile(...)` without duplicating rig geometry here.
+    """
+    normalized_spec = None
+    profile_slug = None
+    if isinstance(lighting_profile, dict):
+        raw_slug = str(lighting_profile.get("profile") or "").strip()
+        if raw_slug and raw_slug.lower() != "none":
+            profile_slug = raw_slug
+            normalized_spec = lighting_profile
+    elif lighting_profile is not None:
+        raw_slug = str(lighting_profile).strip()
+        if raw_slug and raw_slug.lower() != "none":
+            profile_slug = raw_slug
+            normalized_spec = raw_slug
+
+    if profile_slug is None:
+        world = bpy.data.worlds.new("SculpturalWorld")
+        scene.world = world
+        world.use_nodes = True
+        bg = world.node_tree.nodes.get("Background")
+        if bg:
+            bg.inputs["Color"].default_value = (*cfg["world_rgb"], 1.0)
+            bg.inputs["Strength"].default_value = cfg["world_strength"]
+
+        # Low grazing E-NE -> W-SW sun matching approved render_final_basalt.py / render_r9.py
+        sun_data = bpy.data.lights.new("GrazingSun", type="SUN")
+        sun_data.energy = cfg["sun_energy"]
+        sun_data.color = cfg["sun_rgb"]
+        sun_data.angle = math.radians(cfg["spread_deg"])
+        sun_obj = bpy.data.objects.new("GrazingSun", sun_data)
+        sun_obj.location = (0.0, 0.0, 10.0)
+        sun_obj.rotation_euler = (
+            math.radians(90.0 - cfg["elevation_deg"]),
+            0.0,
+            math.radians(cfg["azimuth_deg"]),
+        )
+        scene.collection.objects.link(sun_obj)
+        return sun_obj
+
+    lighting_meta = cfg.get("lighting") if isinstance(cfg, dict) else None
+    if isinstance(lighting_meta, dict) and lighting_meta.get("allowedProfiles"):
+        allowed = [str(p) for p in lighting_meta["allowedProfiles"]]
+        if profile_slug not in allowed:
+            look_label = cfg.get("look_slug") or cfg.get("name") or "current look"
+            raise ValueError(
+                f"Lighting profile {profile_slug!r} is not allowed for {look_label}. "
+                f"Allowed profiles: {', '.join(allowed)}."
+            )
+
+    reel_lighting = _load_reel_lighting_module()
+    apply_fn = reel_lighting.apply_lighting_profile
+
+    polarity = _infer_polarity(cfg)
+    resolved_side = _normalize_lighting_side(side)
+    raw_world_rgb = cfg.get("world_rgb") if isinstance(cfg, dict) else None
+    world_tint = tuple(float(c) for c in raw_world_rgb) if isinstance(raw_world_rgb, (list, tuple)) and len(raw_world_rgb) == 3 else None
+    if world_tint is not None and hasattr(reel_lighting, "resolve_lighting_profile"):
+        try:
+            base_resolved = reel_lighting.resolve_lighting_profile(
+                normalized_spec,
+                polarity=polarity,
+                side=resolved_side,
+                exposure_bias=exposure_bias,
+            )
+            if isinstance(base_resolved, dict) and isinstance(base_resolved.get("world_rgb"), (list, tuple)) and len(base_resolved["world_rgb"]) == 3:
+                world_tint = _tint_preserving_luma(tuple(float(c) for c in base_resolved["world_rgb"]), world_tint)
+        except Exception:
+            pass
+
+    call_kwargs = {
+        "polarity": polarity,
+        "anchor": (0.0, 0.0, 0.0) if anchor is None else anchor,
+        "camera": camera,
+        "screen_objects": screen_objects,
+        "chassis_objects": chassis_objects,
+        "set_objects": set_objects,
+        "device_scale": 1.0 if device_scale is None else device_scale,
+        "world_tint": world_tint,
+        "world_rgb": world_tint,
+        "exposure": cfg.get("exposure") if isinstance(cfg, dict) else None,
+        "exposure_bias": exposure_bias,
+        "side": resolved_side,
+    }
+
+    sig = inspect.signature(apply_fn)
+    accepts_var_kw = any(
+        p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()
+    )
+    if not accepts_var_kw:
+        call_kwargs = {k: v for k, v in call_kwargs.items() if k in sig.parameters}
+
+    return apply_fn(scene, normalized_spec, **call_kwargs)
 
 
 def add_slab(scene, material, *, width=20.0, height=20.0, z=0.0, thickness=0.2):

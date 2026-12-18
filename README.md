@@ -32,19 +32,19 @@ Use the verbatim SVGs — no rounding, effects, redraws, or clipped pixel blocks
 
 ## Shared Looks
 
-Default material, lighting, and palette finishes — consumers (e.g. `material-theme-builder` release pipelines) can derive or tint the base palette while keeping the look's material and lighting intact.
+Default material, lighting, and palette finishes — consumers (e.g. `material-theme-builder` release pipelines) can derive or tint the base palette while keeping the look's material and lighting intact. Each look declares `lighting.defaultProfile` and `lighting.allowedProfiles` (referencing optical rig slugs implemented in `device-reel`'s `reel.lighting.py`, with zero rig geometry duplicated here).
 
-| Look | Polarity | Palette | Ground | Used by directions | Studio guide |
-| --- | --- | :---: | --- | --- | --- |
-| `basalt` | `dark` | <img alt="Basalt palette" src="looks/basalt/palette.svg" width="120" height="20"> | `#14161b` | `sculptural`, `swiss-flat` | `looks/basalt/basalt.md` |
-| `alabaster` | `light` | <img alt="Alabaster palette" src="looks/alabaster/palette.svg" width="120" height="20"> | `#f4f4f2` | `sculptural`, `swiss-flat` | `looks/alabaster/alabaster.md` |
-| `slate` | `dark` | <img alt="Slate palette" src="looks/slate/palette.svg" width="120" height="20"> | `#1b1e28` | `swiss-flat` | `looks/slate/slate.md` |
-| `paper` | `light` | <img alt="Paper palette" src="looks/paper/palette.svg" width="120" height="20"> | `#ededeb` | `swiss-flat` | `looks/paper/paper.md` |
+| Look | Polarity | Palette | Ground | Default lighting | Used by directions | Studio guide |
+| --- | --- | :---: | --- | --- | --- | --- |
+| `basalt` | `dark` | <img alt="Basalt palette" src="looks/basalt/palette.svg" width="120" height="20"> | `#14161b` | `layered-gradient-scrim` | `sculptural`, `swiss-flat` | `looks/basalt/basalt.md` |
+| `alabaster` | `light` | <img alt="Alabaster palette" src="looks/alabaster/palette.svg" width="120" height="20"> | `#f4f4f2` | `layered-gradient-scrim` | `sculptural`, `swiss-flat` | `looks/alabaster/alabaster.md` |
+| `slate` | `dark` | <img alt="Slate palette" src="looks/slate/palette.svg" width="120" height="20"> | `#1b1e28` | `darkfield-rim-hero` | `swiss-flat` | `looks/slate/slate.md` |
+| `paper` | `light` | <img alt="Paper palette" src="looks/paper/palette.svg" width="120" height="20"> | `#ededeb` | `swiss-industrial-tabletop` | `swiss-flat` | `looks/paper/paper.md` |
 
 ## Files
 
 ```text
-├── index.mjs       Zero-dependency ESM resolver (listDirections, listLooks, resolveDirection)
+├── index.mjs       Zero-dependency ESM resolver (listDirections, listLooks, resolveDirection, getAllowedLightingProfiles)
 ├── logos/          Verbatim dark & light SVGs
 ├── fonts/          Local variable .woff2 (Archivo, JetBrains Mono)
 ├── tokens/         Source of truth (pine.json), generated CSS & W3C DTCG 2025.10
