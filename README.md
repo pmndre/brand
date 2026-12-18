@@ -35,22 +35,15 @@ Each folder under `directions/<slug>/` bundles `direction.json`, `cards.css`, a 
 
 ## Files
 
-| Path | Role |
-| --- | --- |
-| `tokens/pine.json` | Source of truth (tokens + algorithmic specs) |
-| `tokens/pine.css` | Generated CSS custom properties (`dark` / `light`) |
-| `tokens/pine.{dark,light}.tokens.json` | Generated W3C DTCG 2025.10 files (Figma Variables, Style Dictionary, Pine Design) |
-| `scripts/build-tokens.mjs` | Generator & DTCG validator |
-| `sound/pine-sound.mjs` | Zero-dependency procedural SFX synthesizer & timeline CLI |
-| `sound/wav/*.wav` | Generated canonical one-shot UI cues (48 kHz 16-bit stereo) |
-| `scripts/build-sound.mjs` | One-shot WAV kit generator & acoustic validator |
-| `scripts/sound.test.mjs` | Sound-design unit & spectral-rolloff test suite |
-| `directions/<slug>/` | Canonical art direction manifests (`direction.json`) and card stylesheets (`cards.css`) |
-| `scripts/check-directions.mjs` | Art direction schema & asset validator (`--list`, `--check`) |
-| `scripts/directions.test.mjs` | Art direction validation test suite |
-| `fonts/` | Local variable `.woff2` (`archivo`, `jetbrains-mono`) |
-| `logos/` | Verbatim Dark / Light SVGs |
-| `design-system/pine-brand.html` | Standalone Pine Design brand sheet |
+```text
+├── logos/          Verbatim dark & light SVGs
+├── fonts/          Local variable .woff2 (Archivo, JetBrains Mono)
+├── tokens/         Source of truth (pine.json), generated CSS & W3C DTCG 2025.10
+├── directions/     Art direction packs (swiss-flat, sculptural-basalt, sculptural-alabaster)
+├── sound/          Procedural felt-cue synth (pine-sound.mjs) & wav/ one-shots
+├── design-system/  Standalone Pine Design brand sheet
+└── scripts/        Generators, validators, and tests
+```
 
 ## Usage
 
