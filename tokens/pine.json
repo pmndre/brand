@@ -6,7 +6,8 @@
     "pixel-square-logo-negative-space",
     "swiss-grid-8px-rhythm",
     "pure-cross-fade-motion",
-    "dual-polarity-dark-and-light"
+    "dual-polarity-dark-and-light",
+    "muted-damped-sound-design"
   ],
   "logo": {
     "construction": "strict-square-pixel-grid",
@@ -204,5 +205,292 @@
     },
     "readingSpeedWordsPerSec": 3.0,
     "maxLinesPerBlock": 2
+  },
+  "sound": {
+    "character": "muted-damped-felt",
+    "rules": [
+      "low-pitched, damped, discreet tactile cues — never sharp, bright, clicky, or metallic",
+      "raised-cosine attack >= 4ms on every impulse (zero harsh edge transients)",
+      "strict 4th-order Butterworth low-pass <= 1000Hz (default 850Hz) and 2nd-order high-pass at 65Hz",
+      "calibrated peak between -24 dBFS and -20 dBFS (default -22 dBFS), always underneath speech (-16 LUFS)",
+      "never apply auto-gaining limiters (e.g. ffmpeg alimiter with level=true) on SFX-only stems"
+    ],
+    "format": {
+      "sampleRate": 48000,
+      "channels": 2,
+      "bitDepth": 16,
+      "deliveryCodec": "aac",
+      "deliveryBitrate": "192k"
+    },
+    "master": {
+      "minAttackMs": 4,
+      "highpassHz": 65,
+      "lowpassHz": 850,
+      "lowpassMaxHz": 1000,
+      "lowpassOrder": 4,
+      "targetPeakDbfs": -22,
+      "peakRangeDbfs": [-24, -20],
+      "speechTargetLufs": -16
+    },
+    "cues": {
+      "tap": {
+        "role": "soft UI tap or button click",
+        "durationMs": 75,
+        "layers": [
+          {
+            "kind": "thud",
+            "offsetMs": 0,
+            "durationMs": 48,
+            "attackMs": 5,
+            "fStartHz": 245,
+            "fEndHz": 148,
+            "decayRate": 9.0,
+            "harmonic2": 0.11,
+            "bodyNoise": 0.14,
+            "noiseLpHz": 380,
+            "gain": 0.85
+          }
+        ]
+      },
+      "key": {
+        "role": "muted damped keystroke (supports subtle pitch and gain jitter in typing bursts)",
+        "durationMs": 60,
+        "jitter": { "pitchPct": 0.06, "gainPct": 0.12 },
+        "layers": [
+          {
+            "kind": "thud",
+            "offsetMs": 0,
+            "durationMs": 36,
+            "attackMs": 4.5,
+            "fStartHz": 270,
+            "fEndHz": 165,
+            "decayRate": 10.5,
+            "harmonic2": 0.10,
+            "bodyNoise": 0.16,
+            "noiseLpHz": 420,
+            "gain": 0.72
+          }
+        ]
+      },
+      "toggle-on": {
+        "role": "warm rising double-pulse for enabling a state or opening a panel",
+        "durationMs": 135,
+        "layers": [
+          {
+            "kind": "thud",
+            "offsetMs": 0,
+            "durationMs": 44,
+            "attackMs": 5,
+            "fStartHz": 215,
+            "fEndHz": 150,
+            "decayRate": 9.2,
+            "harmonic2": 0.10,
+            "bodyNoise": 0.12,
+            "noiseLpHz": 360,
+            "gain": 0.70
+          },
+          {
+            "kind": "thud",
+            "offsetMs": 42,
+            "durationMs": 62,
+            "attackMs": 6,
+            "fStartHz": 290,
+            "fEndHz": 215,
+            "decayRate": 8.0,
+            "harmonic2": 0.12,
+            "bodyNoise": 0.08,
+            "noiseLpHz": 380,
+            "gain": 0.85
+          }
+        ]
+      },
+      "toggle-off": {
+        "role": "warm settling double-pulse for disabling a state or closing a panel",
+        "durationMs": 135,
+        "layers": [
+          {
+            "kind": "thud",
+            "offsetMs": 0,
+            "durationMs": 44,
+            "attackMs": 5,
+            "fStartHz": 270,
+            "fEndHz": 195,
+            "decayRate": 9.2,
+            "harmonic2": 0.10,
+            "bodyNoise": 0.12,
+            "noiseLpHz": 360,
+            "gain": 0.72
+          },
+          {
+            "kind": "thud",
+            "offsetMs": 42,
+            "durationMs": 64,
+            "attackMs": 6,
+            "fStartHz": 205,
+            "fEndHz": 140,
+            "decayRate": 8.2,
+            "harmonic2": 0.09,
+            "bodyNoise": 0.08,
+            "noiseLpHz": 340,
+            "gain": 0.78
+          }
+        ]
+      },
+      "press": {
+        "role": "cushioned press-and-hold engage (e.g. push-to-talk down)",
+        "durationMs": 115,
+        "layers": [
+          {
+            "kind": "thud",
+            "offsetMs": 0,
+            "durationMs": 55,
+            "attackMs": 6,
+            "fStartHz": 225,
+            "fEndHz": 165,
+            "decayRate": 8.0,
+            "harmonic2": 0.10,
+            "bodyNoise": 0.12,
+            "noiseLpHz": 340,
+            "gain": 0.78
+          },
+          {
+            "kind": "swell",
+            "offsetMs": 12,
+            "durationMs": 85,
+            "fStartHz": 190,
+            "fEndHz": 240,
+            "harmonic2": 0.09,
+            "gain": 0.42
+          }
+        ]
+      },
+      "release": {
+        "role": "soft damped release (e.g. push-to-talk up)",
+        "durationMs": 100,
+        "layers": [
+          {
+            "kind": "thud",
+            "offsetMs": 0,
+            "durationMs": 56,
+            "attackMs": 6,
+            "fStartHz": 240,
+            "fEndHz": 152,
+            "decayRate": 8.6,
+            "harmonic2": 0.09,
+            "bodyNoise": 0.11,
+            "noiseLpHz": 330,
+            "gain": 0.76
+          }
+        ]
+      },
+      "confirm": {
+        "role": "warm settled confirmation (send, save, copy, export complete)",
+        "durationMs": 220,
+        "layers": [
+          {
+            "kind": "thud",
+            "offsetMs": 0,
+            "durationMs": 48,
+            "attackMs": 5.5,
+            "fStartHz": 230,
+            "fEndHz": 165,
+            "decayRate": 9.0,
+            "harmonic2": 0.10,
+            "bodyNoise": 0.10,
+            "noiseLpHz": 350,
+            "gain": 0.72
+          },
+          {
+            "kind": "swell",
+            "offsetMs": 24,
+            "durationMs": 165,
+            "fStartHz": 210,
+            "fEndHz": 280,
+            "harmonic2": 0.10,
+            "gain": 0.78
+          }
+        ]
+      },
+      "undo": {
+        "role": "gentle downward step back",
+        "durationMs": 145,
+        "layers": [
+          {
+            "kind": "swell",
+            "offsetMs": 0,
+            "durationMs": 115,
+            "fStartHz": 255,
+            "fEndHz": 178,
+            "harmonic2": 0.09,
+            "gain": 0.75
+          }
+        ]
+      },
+      "redo": {
+        "role": "gentle upward step forward",
+        "durationMs": 145,
+        "layers": [
+          {
+            "kind": "swell",
+            "offsetMs": 0,
+            "durationMs": 115,
+            "fStartHz": 182,
+            "fEndHz": 262,
+            "harmonic2": 0.09,
+            "gain": 0.75
+          }
+        ]
+      },
+      "morph-in": {
+        "role": "pillowy low swell for layout morph, dock expand, or card reveal",
+        "durationMs": 220,
+        "layers": [
+          {
+            "kind": "swell",
+            "offsetMs": 0,
+            "durationMs": 185,
+            "fStartHz": 168,
+            "fEndHz": 236,
+            "harmonic2": 0.11,
+            "gain": 0.80
+          }
+        ]
+      },
+      "morph-out": {
+        "role": "pillowy settling swell for layout collapse or dock retract",
+        "durationMs": 220,
+        "layers": [
+          {
+            "kind": "swell",
+            "offsetMs": 0,
+            "durationMs": 185,
+            "fStartHz": 230,
+            "fEndHz": 160,
+            "harmonic2": 0.10,
+            "gain": 0.78
+          }
+        ]
+      },
+      "scroll-tick": {
+        "role": "ultra-soft felt detent tick during smooth scrolling",
+        "durationMs": 45,
+        "jitter": { "pitchPct": 0.04, "gainPct": 0.10 },
+        "layers": [
+          {
+            "kind": "thud",
+            "offsetMs": 0,
+            "durationMs": 28,
+            "attackMs": 4.5,
+            "fStartHz": 205,
+            "fEndHz": 135,
+            "decayRate": 11.5,
+            "harmonic2": 0.08,
+            "bodyNoise": 0.12,
+            "noiseLpHz": 320,
+            "gain": 0.52
+          }
+        ]
+      }
+    }
   }
 }
