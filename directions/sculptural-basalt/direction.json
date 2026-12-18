@@ -11,8 +11,9 @@
     "sameMaterialRelief": true,
     "light": {
       "direction": "E->W",
-      "elevationDeg": 10,
-      "angularSpreadDeg": 13.5,
+      "elevationDeg": 8.2,
+      "azimuthDeg": 106,
+      "angularSpreadDeg": 15.0,
       "colorManagement": "AgX - Medium High Contrast"
     }
   },

@@ -27,9 +27,9 @@ Use the verbatim SVGs — no rounding, effects, redraws, or clipped pixel blocks
 
 | Preview | Slug | Polarity | Engine (`draft/final`) | Look | Transition |
 | :---: | --- | --- | --- | --- | --- |
-| <a href="directions/swiss-flat/preview.png"><img alt="Swiss Flat" src="directions/swiss-flat/thumb.png" width="160"></a> | `swiss-flat` | `dual` | `eevee/eevee` | `swiss-flat.md` | `fade` |
-| <a href="directions/sculptural-basalt/preview.png"><img alt="Sculptural Basalt" src="directions/sculptural-basalt/thumb.png" width="160"></a> | `sculptural-basalt` | `dark` | `eevee/cycles` | `sculptural-basalt.md` | `dip` |
-| <a href="directions/sculptural-alabaster/preview.png"><img alt="Sculptural Alabaster" src="directions/sculptural-alabaster/thumb.png" width="160"></a> | `sculptural-alabaster` | `light` | `eevee/cycles` | `sculptural-alabaster.md` | `dip` |
+| <a href="directions/swiss-flat/preview.webp"><img alt="Swiss Flat" src="directions/swiss-flat/thumb.webp" width="160"></a> | `swiss-flat` | `dual` | `eevee/eevee` | `swiss-flat.md` | `fade` |
+| <a href="directions/sculptural-basalt/preview.webp"><img alt="Sculptural Basalt" src="directions/sculptural-basalt/thumb.webp" width="160"></a> | `sculptural-basalt` | `dark` | `eevee/cycles` | `sculptural-basalt.md` | `dip` |
+| <a href="directions/sculptural-alabaster/preview.webp"><img alt="Sculptural Alabaster" src="directions/sculptural-alabaster/thumb.webp" width="160"></a> | `sculptural-alabaster` | `light` | `eevee/cycles` | `sculptural-alabaster.md` | `dip` |
 
 Each folder under `directions/<slug>/` bundles `direction.json`, `cards.css`, a `device-reel` `<slug>.md` look, and optional shared Cycles scripts (`studio.py`, `render-card.py`).
 

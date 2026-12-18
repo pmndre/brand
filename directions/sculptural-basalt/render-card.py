@@ -256,7 +256,7 @@ def _build_card_scene(job, cfg, fonts, *, width, height, samples, engine):
         wm_h = wm_w * (800.0 / 3280.0)
         wm_x = safe_l + (safe_w - wm_w) * 0.65
         wm_y = safe_t - wm_h
-        _add_wordmark(scene, mat_slab, x0=wm_x, y0=wm_y, target_w=wm_w, relief_h=S * 0.048)
+        _add_wordmark(scene, mat_slab, x0=wm_x, y0=wm_y, target_w=wm_w, relief_h=S * 0.095)
 
         # Hairline architectural relief rule
         rule_y = wm_y - S * 0.055
@@ -335,7 +335,7 @@ def _build_card_scene(job, cfg, fonts, *, width, height, samples, engine):
                 x=idx_x,
                 y=idx_y,
                 size=S * 0.42,
-                extrude=S * 0.052,
+                extrude=S * 0.11,
                 material=mat_slab,
                 font=f_cond,
                 align_x="LEFT",
@@ -477,10 +477,17 @@ def _build_card_scene(job, cfg, fonts, *, width, height, samples, engine):
             material=mat_slab,
         )
 
+    elif template in ("preview", "preview.png", "preview.webp"):
+        # Pure iconic Pine chevron monolith calibrated verbatim to render_final_basalt.py / render_r9.py
+        # (same height/width ratio = 0.576 so the E-NE -> W-SW penumbra sweeps gracefully across the slab)
+        mark_size = S * 0.34
+        relief_h = mark_size * 0.576
+        _add_chevron(scene, mat_slab, cx=frame_w * 0.08, cy=S * 0.03, size=mark_size, relief_h=relief_h)
+
     else:
         # Outro: centered pure same-material 3D Pine chevron monolith + long E->W shadow
         mark_size = S * 0.34
-        _add_chevron(scene, mat_slab, cx=0.0, cy=S * 0.075, size=mark_size, relief_h=S * 0.068)
+        _add_chevron(scene, mat_slab, cx=0.0, cy=S * 0.075, size=mark_size, relief_h=mark_size * 0.42)
 
         _add_rect_block(scene, "OutroRule", -S * 0.055, -S * 0.175, S * 0.11, S * 0.0022, z0=0.0, height=S * 0.004, material=mat_dim)
 

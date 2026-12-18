@@ -1,11 +1,17 @@
 """Shared Blender Cycles studio module for sculptural Poimandre directions.
 
+Calibrated verbatim to the approved Poimandre sculptural references
+(`sculptural-basalt` / "Basalte Pur" and `sculptural-alabaster` / "Albâtre Pur"):
+  - Pure 90-degree zero-bevel mathematical extrusion
+  - Identical monolithic mineral shader on slab and relief
+  - Low grazing E-NE -> W-SW sunlight (`elev ~8.2 deg`, `azim 106 deg`, `angle 15-16.5 deg`)
+  - Cycles Metal GPU + `AgX - Medium High Contrast` + OIDN `RGB_ALBEDO_NORMAL`
+
 Consumed by both:
-  1. 3D device shots (`device-reel`) — import `setup_scene`, `make_mineral_material`,
-     `build_slab` so devices rest on the exact same mineral monolith under the
-     exact same grazing E->W light as the title cards.
-  2. Dynamic sculptural title cards (`render-card.py`) — extrudes Pine marks and
-     typography out of the same slab with zero bevels and identical material.
+  1. 3D device shots (`device-reel`) — import `configure_cycles`, `make_mineral_material`,
+     `setup_world_and_light`, `add_slab` so devices rest on the exact same mineral
+     monolith under the exact same grazing light as the title cards.
+  2. Dynamic sculptural title cards & wallpapers (`render-card.py`).
 """
 
 import json
@@ -17,36 +23,42 @@ import bmesh
 
 PRESETS = {
     "dark": {
-        "name": "BasaltMineral",
-        "base_rgb": (0.015, 0.017, 0.022),
-        "var_rgb": (0.021, 0.023, 0.030),
-        "ink_rgb": (0.50, 0.52, 0.57),
-        "dim_rgb": (0.26, 0.28, 0.33),
-        "roughness": 0.84,
-        "bump_strength": 0.035,
-        "world_rgb": (0.018, 0.020, 0.027),
-        "world_strength": 0.52,
-        "sun_energy": 5.2,
-        "sun_rgb": (0.96, 0.98, 1.0),
-        "elevation_deg": 10.0,
-        "spread_deg": 13.5,
-        "exposure": 0.15,
+        "name": "BasaltMono",
+        "rgb": (0.032, 0.035, 0.044),
+        "grain_var": 0.028,
+        "roughness": 0.82,
+        "specular": 0.20,
+        "bump_strength": 0.026,
+        "noise_scale": 180.0,
+        "ink_rgb": (0.58, 0.61, 0.68),
+        "dim_rgb": (0.28, 0.31, 0.37),
+        "world_rgb": (0.11, 0.12, 0.15),
+        "world_strength": 0.34,
+        "sun_energy": 6.2,
+        "sun_rgb": (0.95, 0.97, 1.0),
+        "elevation_deg": 8.2,
+        "azimuth_deg": 106.0,
+        "spread_deg": 15.0,
+        "exposure": 0.48,
     },
     "light": {
-        "name": "AlabasterPlaster",
-        "base_rgb": (0.84, 0.84, 0.82),
-        "var_rgb": (0.79, 0.79, 0.77),
-        "ink_rgb": (0.025, 0.028, 0.038),
-        "dim_rgb": (0.18, 0.20, 0.24),
-        "roughness": 0.88,
-        "bump_strength": 0.026,
-        "world_rgb": (0.58, 0.58, 0.56),
-        "world_strength": 0.60,
-        "sun_energy": 2.6,
-        "sun_rgb": (1.0, 0.99, 0.97),
-        "elevation_deg": 11.0,
-        "spread_deg": 14.5,
-        "exposure": 0.05,
+        "name": "AlabasterMono",
+        "rgb": (0.87, 0.87, 0.855),
+        "grain_var": 0.015,
+        "roughness": 0.90,
+        "specular": 0.09,
+        "bump_strength": 0.018,
+        "noise_scale": 180.0,
+        "ink_rgb": (0.04, 0.045, 0.055),
+        "dim_rgb": (0.26, 0.28, 0.32),
+        "world_rgb": (0.90, 0.905, 0.92),
+        "world_strength": 0.52,
+        "sun_energy": 4.6,
+        "sun_rgb": (1.0, 0.993, 0.982),
+        "elevation_deg": 8.0,
+        "azimuth_deg": 106.0,
+        "spread_deg": 16.5,
+        "exposure": 0.72,
     },
 }
 
@@ -68,12 +80,14 @@ def preset_from_manifest(manifest=None, polarity_override=None):
     light = (manifest.get("surface") or {}).get("light") or {}
     if isinstance(light.get("elevationDeg"), (int, float)):
         cfg["elevation_deg"] = float(light["elevationDeg"])
+    if isinstance(light.get("azimuthDeg"), (int, float)):
+        cfg["azimuth_deg"] = float(light["azimuthDeg"])
     if isinstance(light.get("angularSpreadDeg"), (int, float)):
         cfg["spread_deg"] = float(light["angularSpreadDeg"])
     return cfg
 
 
-def configure_cycles(scene, *, samples=48, width=1280, height=720, engine="CYCLES", exposure=0.0):
+def configure_cycles(scene, *, samples=64, width=1280, height=720, engine="CYCLES", exposure=0.0):
     scene.render.engine = engine
     scene.render.resolution_x = int(width)
     scene.render.resolution_y = int(height)
@@ -81,6 +95,7 @@ def configure_cycles(scene, *, samples=48, width=1280, height=720, engine="CYCLE
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGB"
     scene.render.image_settings.color_depth = "8"
+    scene.render.image_settings.compression = 85
 
     scene.view_settings.view_transform = "AgX"
     try:
@@ -92,15 +107,15 @@ def configure_cycles(scene, *, samples=48, width=1280, height=720, engine="CYCLE
     if engine == "CYCLES":
         scene.cycles.samples = int(samples)
         scene.cycles.use_adaptive_sampling = True
-        scene.cycles.adaptive_threshold = 0.02
+        scene.cycles.adaptive_threshold = 0.015
         scene.cycles.use_denoising = True
         scene.cycles.denoiser = "OPENIMAGEDENOISE"
         try:
             scene.cycles.denoising_input_passes = "RGB_ALBEDO_NORMAL"
         except Exception:
             pass
-        scene.cycles.max_bounces = 4
-        scene.cycles.diffuse_bounces = 2
+        scene.cycles.max_bounces = 8
+        scene.cycles.diffuse_bounces = 6
         scene.cycles.glossy_bounces = 2
         scene.cycles.transparent_max_bounces = 2
         try:
@@ -118,6 +133,7 @@ def configure_cycles(scene, *, samples=48, width=1280, height=720, engine="CYCLE
 
 
 def make_mineral_material(cfg, *, name=None, base_override=None, roughness_override=None):
+    """Unified monolithic honed volcanic basalt or mineral alabaster plaster shader."""
     mat_name = name or cfg["name"]
     mat = bpy.data.materials.new(mat_name)
     mat.use_nodes = True
@@ -126,40 +142,44 @@ def make_mineral_material(cfg, *, name=None, base_override=None, roughness_overr
 
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
-    bsdf.inputs["Roughness"].default_value = roughness_override if roughness_override is not None else cfg["roughness"]
-    if "Specular IOR Level" in bsdf.inputs:
-        bsdf.inputs["Specular IOR Level"].default_value = 0.24
 
     tex_coord = nt.nodes.new("ShaderNodeTexCoord")
-
-    # Fine mineral grain + subtle macro mineral modulation
-    noise_fine = nt.nodes.new("ShaderNodeTexNoise")
-    noise_fine.inputs["Scale"].default_value = 180.0
-    noise_fine.inputs["Detail"].default_value = 6.0
-    noise_fine.inputs["Roughness"].default_value = 0.65
-
-    noise_macro = nt.nodes.new("ShaderNodeTexNoise")
-    noise_macro.inputs["Scale"].default_value = 12.0
-    noise_macro.inputs["Detail"].default_value = 3.0
-    noise_macro.inputs["Roughness"].default_value = 0.55
-
-    nt.links.new(tex_coord.outputs["Object"], noise_fine.inputs["Vector"])
-    nt.links.new(tex_coord.outputs["Object"], noise_macro.inputs["Vector"])
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = cfg["noise_scale"]
+    noise.inputs["Detail"].default_value = 10.0
+    noise.inputs["Roughness"].default_value = 0.65
+    nt.links.new(tex_coord.outputs["Object"], noise.inputs["Vector"])
 
     if base_override is not None:
         bsdf.inputs["Base Color"].default_value = (*base_override, 1.0)
     else:
+        rgb = cfg["rgb"]
+        gvar = cfg["grain_var"]
+        lo = tuple(max(0.0, c * (1.0 - gvar)) for c in rgb)
+        hi = tuple(min(1.0, c * (1.0 + gvar)) for c in rgb)
         mix_col = nt.nodes.new("ShaderNodeMix")
         mix_col.data_type = "RGBA"
-        mix_col.inputs["A"].default_value = (*cfg["base_rgb"], 1.0)
-        mix_col.inputs["B"].default_value = (*cfg["var_rgb"], 1.0)
-        nt.links.new(noise_macro.outputs["Fac"], mix_col.inputs["Factor"])
+        mix_col.inputs["A"].default_value = (*lo, 1.0)
+        mix_col.inputs["B"].default_value = (*hi, 1.0)
+        nt.links.new(noise.outputs["Fac"], mix_col.inputs["Factor"])
         nt.links.new(mix_col.outputs["Result"], bsdf.inputs["Base Color"])
+
+    roughness = roughness_override if roughness_override is not None else cfg["roughness"]
+    mr = nt.nodes.new("ShaderNodeMapRange")
+    mr.inputs["From Min"].default_value = 0.25
+    mr.inputs["From Max"].default_value = 0.75
+    mr.inputs["To Min"].default_value = max(0.10, roughness - 0.04)
+    mr.inputs["To Max"].default_value = min(0.98, roughness + 0.04)
+    nt.links.new(noise.outputs["Fac"], mr.inputs["Value"])
+    nt.links.new(mr.outputs["Result"], bsdf.inputs["Roughness"])
+
+    if "Specular IOR Level" in bsdf.inputs:
+        bsdf.inputs["Specular IOR Level"].default_value = cfg["specular"]
 
     bump = nt.nodes.new("ShaderNodeBump")
     bump.inputs["Strength"].default_value = cfg["bump_strength"]
-    bump.inputs["Distance"].default_value = 0.0025
-    nt.links.new(noise_fine.outputs["Fac"], bump.inputs["Height"])
+    bump.inputs["Distance"].default_value = 0.002
+    nt.links.new(noise.outputs["Fac"], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
 
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
@@ -170,34 +190,28 @@ def setup_world_and_light(scene, cfg):
     world = bpy.data.worlds.new("SculpturalWorld")
     scene.world = world
     world.use_nodes = True
-    nt = world.node_tree
-    bg = nt.nodes.get("Background")
+    bg = world.node_tree.nodes.get("Background")
     if bg:
         bg.inputs["Color"].default_value = (*cfg["world_rgb"], 1.0)
         bg.inputs["Strength"].default_value = cfg["world_strength"]
 
-    # Primary East -> West low grazing sun with physical angular penumbra
+    # Low grazing E-NE -> W-SW sun matching approved render_final_basalt.py / render_r9.py
     sun_data = bpy.data.lights.new("GrazingSun", type="SUN")
     sun_data.energy = cfg["sun_energy"]
     sun_data.color = cfg["sun_rgb"]
     sun_data.angle = math.radians(cfg["spread_deg"])
     sun_obj = bpy.data.objects.new("GrazingSun", sun_data)
+    sun_obj.location = (0.0, 0.0, 10.0)
+    sun_obj.rotation_euler = (
+        math.radians(90.0 - cfg["elevation_deg"]),
+        0.0,
+        math.radians(cfg["azimuth_deg"]),
+    )
     scene.collection.objects.link(sun_obj)
-
-    # Light coming from +X (East, with slight +Y offset) pointing toward -X (West) and down
-    elev = math.radians(cfg["elevation_deg"])
-    azim = math.radians(6.0)
-    dx = -math.cos(elev) * math.cos(azim)
-    dy = -math.cos(elev) * math.sin(azim)
-    dz = -math.sin(elev)
-    from mathutils import Vector
-
-    direction = Vector((dx, dy, dz)).normalized()
-    sun_obj.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
     return sun_obj
 
 
-def add_slab(scene, material, *, width=12.0, height=12.0, z=0.0, thickness=0.2):
+def add_slab(scene, material, *, width=20.0, height=20.0, z=0.0, thickness=0.2):
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1.0)
     for v in bm.verts:
