@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
- * Validate Poimandre (`pmndre/brand`) art directions under `directions/<slug>/`.
+ * Validate Poimandre (`pmndre/brand`) shared looks (`looks/<slug>/`) and
+ * art directions (`directions/<slug>/`) under the N:M directions <-> looks model.
  *
  * Usage:
- *   node scripts/check-directions.mjs [--check] [--list]
+ *   node scripts/check-directions.mjs [--check] [--list] [--list-looks]
  */
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -12,8 +13,10 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DIRECTIONS_DIR = join(ROOT, "directions");
+const LOOKS_DIR = join(ROOT, "looks");
 
 const VALID_POLARITIES = new Set(["dark", "light", "dual"]);
+const VALID_LOOK_POLARITIES = new Set(["dark", "light"]);
 const VALID_THEMES = new Set(["dark", "light"]);
 const VALID_TRANSITIONS = new Set(["fade", "dip", "pixel", "wipe", "cover", "cut"]);
 const VALID_ENGINES = new Set(["eevee", "cycles"]);
@@ -32,10 +35,118 @@ const VALID_WALLPAPER_SOURCES = new Set(["auto", "generate", "system", "library"
 const HEX_RE = /^#[0-9a-fA-F]{6}$/;
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+function isRgbTriple(val) {
+	return Array.isArray(val) && val.length === 3 && val.every((n) => typeof n === "number" && n >= 0 && n <= 1);
+}
+
 /**
- * Validate a single direction directory and return `{ dir, manifest }` or throw.
+ * Validate a single shared look directory (`looks/<slug>/`) and return `{ dir, manifest }`.
  */
-export function validateDirectionDir(dirPath) {
+export function validateLookDir(dirPath) {
+	const resolved = resolve(dirPath);
+	const expectedSlug = basename(resolved);
+	const manifestPath = join(resolved, "look.json");
+
+	if (!existsSync(manifestPath)) {
+		throw new Error(`Missing look.json in ${resolved}`);
+	}
+
+	let manifest;
+	try {
+		manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+	} catch (err) {
+		throw new Error(`Invalid JSON in ${manifestPath}: ${err.message}`);
+	}
+
+	if (manifest.schemaVersion !== 1) {
+		throw new Error(`look ${expectedSlug}: schemaVersion must be 1`);
+	}
+	if (typeof manifest.slug !== "string" || !SLUG_RE.test(manifest.slug)) {
+		throw new Error(`look ${expectedSlug}: slug must be kebab-case`);
+	}
+	if (manifest.slug !== expectedSlug) {
+		throw new Error(`look ${expectedSlug}: slug "${manifest.slug}" does not match folder name`);
+	}
+	if (typeof manifest.name !== "string" || manifest.name.trim().length === 0) {
+		throw new Error(`look ${expectedSlug}: name is required`);
+	}
+	if (typeof manifest.summary !== "string" || manifest.summary.trim().length === 0) {
+		throw new Error(`look ${expectedSlug}: summary is required`);
+	}
+	if (!VALID_LOOK_POLARITIES.has(manifest.polarity)) {
+		throw new Error(`look ${expectedSlug}: polarity must be dark or light`);
+	}
+	if (typeof manifest.lookFile !== "string" || manifest.lookFile !== `${expectedSlug}.md`) {
+		throw new Error(`look ${expectedSlug}: lookFile must be "${expectedSlug}.md" for REEL_LOOKS discovery`);
+	}
+	const mdPath = join(resolved, manifest.lookFile);
+	if (!existsSync(mdPath) || !statSync(mdPath).isFile()) {
+		throw new Error(`look ${expectedSlug}: lookFile not found at ${mdPath}`);
+	}
+
+	const palette = manifest.palette;
+	if (!palette || typeof palette !== "object") {
+		throw new Error(`look ${expectedSlug}: palette object is required`);
+	}
+	for (const key of ["bg", "raised", "ink", "dim", "accent"]) {
+		if (!HEX_RE.test(String(palette[key] || ""))) {
+			throw new Error(`look ${expectedSlug}: palette.${key} must be a 6-digit hex color`);
+		}
+	}
+
+	if (manifest.material !== undefined && manifest.material !== null) {
+		const mat = manifest.material;
+		if (!isRgbTriple(mat.rgb)) {
+			throw new Error(`look ${expectedSlug}: material.rgb must be a 3-number [0..1] array`);
+		}
+		if (!isRgbTriple(mat.inkRgb) || !isRgbTriple(mat.dimRgb)) {
+			throw new Error(`look ${expectedSlug}: material.inkRgb and dimRgb must be 3-number [0..1] arrays`);
+		}
+	}
+
+	if (manifest.light !== undefined && manifest.light !== null) {
+		const light = manifest.light;
+		if (typeof light.elevationDeg !== "number" || typeof light.azimuthDeg !== "number") {
+			throw new Error(`look ${expectedSlug}: light.elevationDeg and azimuthDeg must be numbers`);
+		}
+	}
+
+	if (manifest.wallpaper !== undefined && manifest.wallpaper !== null) {
+		if (typeof manifest.wallpaper.description !== "string" || manifest.wallpaper.description.trim().length === 0) {
+			throw new Error(`look ${expectedSlug}: wallpaper.description must be a non-empty string`);
+		}
+		if (!HEX_RE.test(String(manifest.wallpaper.color || ""))) {
+			throw new Error(`look ${expectedSlug}: wallpaper.color must be a 6-digit hex color`);
+		}
+	}
+
+	return { dir: resolved, manifest };
+}
+
+/**
+ * List and validate all shared looks under `looksDir`.
+ */
+export function loadAllLooks(looksDir = LOOKS_DIR) {
+	if (!existsSync(looksDir)) {
+		throw new Error(`Looks directory not found: ${looksDir}`);
+	}
+	const entries = readdirSync(looksDir)
+		.filter((name) => !name.startsWith("."))
+		.map((name) => join(looksDir, name))
+		.filter((p) => statSync(p).isDirectory())
+		.sort();
+
+	if (entries.length === 0) {
+		throw new Error(`No looks found under ${looksDir}`);
+	}
+	return entries.map((dir) => validateLookDir(dir));
+}
+
+/**
+ * Validate a single direction directory (`directions/<slug>/`) against an optional
+ * `knownLooks` Map (`slug -> look entry`) for N:M referential integrity.
+ */
+export function validateDirectionDir(dirPath, { knownLooks = null } = {}) {
 	const resolved = resolve(dirPath);
 	const expectedSlug = basename(resolved);
 	const manifestPath = join(resolved, "direction.json");
@@ -68,6 +179,26 @@ export function validateDirectionDir(dirPath) {
 	}
 	if (!VALID_POLARITIES.has(manifest.polarity)) {
 		throw new Error(`${expectedSlug}: polarity must be one of dark, light, dual`);
+	}
+
+	if (!Array.isArray(manifest.looks) || manifest.looks.length === 0) {
+		throw new Error(`${expectedSlug}: looks must be a non-empty array of look slugs`);
+	}
+	const seenLooks = new Set();
+	for (const lookSlug of manifest.looks) {
+		if (typeof lookSlug !== "string" || !SLUG_RE.test(lookSlug)) {
+			throw new Error(`${expectedSlug}: invalid look slug "${lookSlug}" in looks`);
+		}
+		if (seenLooks.has(lookSlug)) {
+			throw new Error(`${expectedSlug}: duplicate look slug "${lookSlug}" in looks`);
+		}
+		seenLooks.add(lookSlug);
+		if (knownLooks && !knownLooks.has(lookSlug)) {
+			throw new Error(`${expectedSlug}: references unknown look "${lookSlug}" (not found in looks/)`);
+		}
+	}
+	if (typeof manifest.defaultLook !== "string" || !seenLooks.has(manifest.defaultLook)) {
+		throw new Error(`${expectedSlug}: defaultLook "${manifest.defaultLook}" must be listed in looks`);
 	}
 
 	const cards = manifest.cards;
@@ -113,21 +244,6 @@ export function validateDirectionDir(dirPath) {
 	if (!reel || typeof reel !== "object") {
 		throw new Error(`${expectedSlug}: reel object is required`);
 	}
-	if (typeof reel.look !== "string" || !SLUG_RE.test(reel.look)) {
-		throw new Error(`${expectedSlug}: reel.look must be a kebab-case look name`);
-	}
-	if (reel.lookFile !== undefined && reel.lookFile !== null) {
-		if (typeof reel.lookFile !== "string" || reel.lookFile.includes("..")) {
-			throw new Error(`${expectedSlug}: reel.lookFile must be a relative filename`);
-		}
-		if (reel.lookFile !== `${reel.look}.md`) {
-			throw new Error(`${expectedSlug}: reel.lookFile "${reel.lookFile}" must match "${reel.look}.md" for REEL_LOOKS discovery`);
-		}
-		const lookPath = join(resolved, reel.lookFile);
-		if (!existsSync(lookPath) || !statSync(lookPath).isFile()) {
-			throw new Error(`${expectedSlug}: reel.lookFile not found at ${lookPath}`);
-		}
-	}
 	if (reel.studioModule !== undefined && reel.studioModule !== null) {
 		if (typeof reel.studioModule !== "string" || reel.studioModule.includes("..")) {
 			throw new Error(`${expectedSlug}: reel.studioModule must be a relative filename`);
@@ -170,9 +286,6 @@ export function validateDirectionDir(dirPath) {
 		if (typeof reel.wallpaper !== "object") {
 			throw new Error(`${expectedSlug}: reel.wallpaper must be an object or null`);
 		}
-		if (typeof reel.wallpaper.description !== "string" || reel.wallpaper.description.trim().length === 0) {
-			throw new Error(`${expectedSlug}: reel.wallpaper.description must be a non-empty string`);
-		}
 		if (
 			reel.wallpaper.source !== undefined &&
 			reel.wallpaper.source !== null &&
@@ -204,9 +317,12 @@ export function validateDirectionDir(dirPath) {
 }
 
 /**
- * List and validate all directions under `directionsDir`.
+ * List and validate all directions under `directionsDir`, checking references against `looksDir`.
  */
-export function loadAllDirections(directionsDir = DIRECTIONS_DIR) {
+export function loadAllDirections(directionsDir = DIRECTIONS_DIR, looksDir = LOOKS_DIR) {
+	const looks = loadAllLooks(looksDir);
+	const knownLooks = new Map(looks.map((entry) => [entry.manifest.slug, entry]));
+
 	if (!existsSync(directionsDir)) {
 		throw new Error(`Directions directory not found: ${directionsDir}`);
 	}
@@ -219,19 +335,32 @@ export function loadAllDirections(directionsDir = DIRECTIONS_DIR) {
 	if (entries.length === 0) {
 		throw new Error(`No art directions found under ${directionsDir}`);
 	}
-	return entries.map((dir) => validateDirectionDir(dir));
+	return entries.map((dir) => validateDirectionDir(dir, { knownLooks }));
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-	const results = loadAllDirections();
-	if (process.argv.includes("--list")) {
-		for (const { manifest } of results) {
+	const looks = loadAllLooks();
+	const directions = loadAllDirections();
+	if (process.argv.includes("--list-looks")) {
+		for (const { manifest } of looks) {
+			const usedBy = directions
+				.filter((d) => d.manifest.looks.includes(manifest.slug))
+				.map((d) => d.manifest.slug)
+				.join(",");
+			console.log(
+				`${manifest.slug}\t(${manifest.polarity}, bg=${manifest.palette.bg}, directions=${usedBy || "-"})\t${manifest.summary}`,
+			);
+		}
+	} else if (process.argv.includes("--list")) {
+		for (const { manifest } of directions) {
 			const eng = `${manifest.reel.engine.draft}/${manifest.reel.engine.final}`;
 			console.log(
-				`${manifest.slug}\t(${manifest.polarity}, engine=${eng}, look=${manifest.reel.look}, transition=${manifest.cards.defaultTransition})\t${manifest.summary}`,
+				`${manifest.slug}\t(${manifest.polarity}, engine=${eng}, looks=${manifest.looks.join(",")}, default=${manifest.defaultLook}, transition=${manifest.cards.defaultTransition})\t${manifest.summary}`,
 			);
 		}
 	} else {
-		console.log(`Verified ${results.length} art directions: ${results.map((r) => r.manifest.slug).join(", ")}`);
+		console.log(
+			`Verified ${directions.length} art directions (${directions.map((r) => r.manifest.slug).join(", ")}) and ${looks.length} looks (${looks.map((l) => l.manifest.slug).join(", ")})`,
+		);
 	}
 }

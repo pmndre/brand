@@ -14,43 +14,43 @@ Use the verbatim SVGs — no rounding, effects, redraws, or clipped pixel blocks
 
 ## Principles
 
-- **Flat** — zero gradients, glows, or drop shadows.
-- **Dual polarity** — Dark (`pmndre`) and Light (paper).
+- **Flat** — zero gradients, glows, or drop shadows on UI surfaces.
+- **Dual polarity** — Dark (`pmndre`) and Light (paper / alabaster).
 - **Swiss grid** — columnar layout, uniform vertical rhythm.
 - **Typography** — variable `Archivo` + `JetBrains Mono`.
 - **Adaptive palettes** — [material-theme-builder](https://github.com/abernier/material-theme-builder) + Google MCU.
 - **Quiet motion** — cross-fade default, subtractive title cards.
-- **Art directions (`directions/`)** — named visual packs (`swiss-flat`, `sculptural-basalt`, `sculptural-alabaster`) shared across social, web, and video cards.
+- **Directions & Looks (N:M)** — visual systems under `directions/` (`swiss-flat`, `sculptural`) compose with shared material/palette finishes under `looks/` (`basalt`, `alabaster`, `slate`, `paper`). One direction supports multiple looks, and one look can be shared across multiple directions.
 - **Muted sound** — low-pitched, damped, discreet felt cues (`<= 850 Hz` 4th-order LPF, `-22 dBFS` peak; never sharp, bright, clicky, or metallic).
 
 ## Art Directions
 
-| Preview | Slug | Polarity | Engine (`draft/final`) | Look | Transition |
-| :---: | --- | --- | --- | --- | --- |
-| <img alt="Swiss Flat" src="directions/swiss-flat/preview.png" width="160"> | `swiss-flat` | `dual` | `eevee/eevee` | `swiss-flat.md` | `fade` |
-| <img alt="Sculptural Basalt" src="directions/sculptural-basalt/preview.png" width="160"> | `sculptural-basalt` | `dark` | `eevee/cycles` | `sculptural-basalt.md` | `dip` |
-| <img alt="Sculptural Alabaster" src="directions/sculptural-alabaster/preview.png" width="160"> | `sculptural-alabaster` | `light` | `eevee/cycles` | `sculptural-alabaster.md` | `dip` |
+| Previews (click for 1080p) | Direction | Compatible looks (default first) | Engine (`draft/final`) | Transition |
+| :---: | --- | --- | --- | --- |
+| <a href="directions/swiss-flat/preview-slate.webp"><img alt="Swiss Flat · Slate" src="directions/swiss-flat/thumb-slate.webp" width="136"></a> <a href="directions/swiss-flat/preview-paper.webp"><img alt="Swiss Flat · Paper" src="directions/swiss-flat/thumb-paper.webp" width="136"></a> | `swiss-flat` | `slate`, `paper`, `basalt`, `alabaster` | `eevee/eevee` | `fade` |
+| <a href="directions/sculptural/preview-basalt.webp"><img alt="Sculptural · Basalt" src="directions/sculptural/thumb-basalt.webp" width="136"></a> <a href="directions/sculptural/preview-alabaster.webp"><img alt="Sculptural · Alabaster" src="directions/sculptural/thumb-alabaster.webp" width="136"></a> | `sculptural` | `basalt`, `alabaster` | `eevee/cycles` | `dip` |
 
-Each folder under `directions/<slug>/` bundles `direction.json`, `cards.css`, a `device-reel` `<slug>.md` look, and optional shared Cycles scripts (`studio.py`, `render-card.py`).
+## Shared Looks
+
+| Look | Polarity | Ground | Used by directions | Studio guide |
+| --- | --- | --- | --- | --- |
+| `basalt` | `dark` | `#14161b` | `sculptural`, `swiss-flat` | `looks/basalt/basalt.md` |
+| `alabaster` | `light` | `#f4f4f2` | `sculptural`, `swiss-flat` | `looks/alabaster/alabaster.md` |
+| `slate` | `dark` | `#1b1e28` | `swiss-flat` | `looks/slate/slate.md` |
+| `paper` | `light` | `#ededeb` | `swiss-flat` | `looks/paper/paper.md` |
 
 ## Files
 
-| Path | Role |
-| --- | --- |
-| `tokens/pine.json` | Source of truth (tokens + algorithmic specs) |
-| `tokens/pine.css` | Generated CSS custom properties (`dark` / `light`) |
-| `tokens/pine.{dark,light}.tokens.json` | Generated W3C DTCG 2025.10 files (Figma Variables, Style Dictionary, Pine Design) |
-| `scripts/build-tokens.mjs` | Generator & DTCG validator |
-| `sound/pine-sound.mjs` | Zero-dependency procedural SFX synthesizer & timeline CLI |
-| `sound/wav/*.wav` | Generated canonical one-shot UI cues (48 kHz 16-bit stereo) |
-| `scripts/build-sound.mjs` | One-shot WAV kit generator & acoustic validator |
-| `scripts/sound.test.mjs` | Sound-design unit & spectral-rolloff test suite |
-| `directions/<slug>/` | Canonical art direction manifests (`direction.json`) and card stylesheets (`cards.css`) |
-| `scripts/check-directions.mjs` | Art direction schema & asset validator (`--list`, `--check`) |
-| `scripts/directions.test.mjs` | Art direction validation test suite |
-| `fonts/` | Local variable `.woff2` (`archivo`, `jetbrains-mono`) |
-| `logos/` | Verbatim Dark / Light SVGs |
-| `design-system/pine-brand.html` | Standalone Pine Design brand sheet |
+```text
+├── logos/          Verbatim dark & light SVGs
+├── fonts/          Local variable .woff2 (Archivo, JetBrains Mono)
+├── tokens/         Source of truth (pine.json), generated CSS & W3C DTCG 2025.10
+├── directions/     Visual systems & render pipelines (swiss-flat, sculptural)
+├── looks/          Shared material, lighting & palette finishes (basalt, alabaster, slate, paper)
+├── sound/          Procedural felt-cue synth (pine-sound.mjs) & wav/ one-shots
+├── design-system/  Standalone Pine Design brand sheet
+└── scripts/        Generators, validators, and tests
+```
 
 ## Usage
 
