@@ -6,8 +6,7 @@ Generic brand primitives for Poimandre (`pmndre`) products, starting with **Pine
 
 | Mark | File | Use |
 | :---: | --- | --- |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="logos/pine-mark-centered-dark.svg"><source media="(prefers-color-scheme: light)" srcset="logos/pine-mark-centered-light.svg"><img alt="Pine mark" src="logos/pine-mark-centered-light.svg" height="28"></picture> | `logos/pine-mark-*.svg` | Standalone Pine emblem (icons, badges, avatars, outros) |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="logos/pine-wordmark-dark.svg"><source media="(prefers-color-scheme: light)" srcset="logos/pine-wordmark-light.svg"><img alt="PINE wordmark" src="logos/pine-wordmark-light.svg" height="28"></picture> | `logos/pine-wordmark-*.svg` | Pine hero & display |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="logos/pine-mark-centered-dark.svg"><source media="(prefers-color-scheme: light)" srcset="logos/pine-mark-centered-light.svg"><img alt="Pine mark" src="logos/pine-mark-centered-light.svg" height="28"></picture> | `logos/pine-mark-*.svg` | Canonical Pine emblem (intros, outros, display cards, icons, badges, avatars) |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="logos/pmndre-mark-dark.svg"><source media="(prefers-color-scheme: light)" srcset="logos/pmndre-mark-light.svg"><img alt="pmndre mark" src="logos/pmndre-mark-light.svg" height="28"></picture> | `logos/pmndre-mark-*.svg` | Poimandre (`pmndre`) org mark only |
 
 Use the verbatim SVGs — no rounding, effects, redraws, or clipped pixel blocks.

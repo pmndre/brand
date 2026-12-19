@@ -50,12 +50,10 @@ html[data-theme="light"] {
   display: none !important;
 }
 
-.wordmark,
 .brand-mark {
   filter: drop-shadow(-14px 4px 10px rgba(0, 0, 0, 0.34));
 }
 
-[data-theme="light"] .wordmark,
 [data-theme="light"] .brand-mark {
   filter: drop-shadow(-14px 4px 10px rgba(23, 25, 34, 0.16));
 }
