@@ -38,10 +38,8 @@
   "lighting": {
     "defaultProfile": "layered-gradient-scrim",
     "allowedProfiles": [
-      "layered-gradient-scrim",
       "swiss-industrial-tabletop",
-      "architectural-chiaroscuro",
-      "north-window-editorial"
+      "layered-gradient-scrim"
     ]
   },
   "wallpaper": {

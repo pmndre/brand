@@ -42,7 +42,7 @@
     "transition": "dip",
     "soundKit": "muted",
     "wallpaper": {
-      "source": "generate",
+      "source": "system",
       "renderer": "studio.py"
     }
   }

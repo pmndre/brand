@@ -28,8 +28,7 @@
     "defaultProfile": "swiss-industrial-tabletop",
     "allowedProfiles": [
       "swiss-industrial-tabletop",
-      "layered-gradient-scrim",
-      "north-window-editorial"
+      "layered-gradient-scrim"
     ]
   },
   "wallpaper": {
