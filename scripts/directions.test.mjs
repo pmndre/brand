@@ -43,10 +43,8 @@ describe("pmndre/brand N:M art directions and shared looks", () => {
 		assert.deepEqual(lookBySlug.get("alabaster").lighting, {
 			defaultProfile: "layered-gradient-scrim",
 			allowedProfiles: [
-				"layered-gradient-scrim",
 				"swiss-industrial-tabletop",
-				"architectural-chiaroscuro",
-				"north-window-editorial",
+				"layered-gradient-scrim",
 			],
 		});
 		assert.equal(lookBySlug.get("slate").palette.bg, "#1b1e28");
@@ -62,7 +60,7 @@ describe("pmndre/brand N:M art directions and shared looks", () => {
 		assert.equal(lookBySlug.get("paper").palette.bg, "#ededeb");
 		assert.deepEqual(lookBySlug.get("paper").lighting, {
 			defaultProfile: "swiss-industrial-tabletop",
-			allowedProfiles: ["swiss-industrial-tabletop", "layered-gradient-scrim", "north-window-editorial"],
+			allowedProfiles: ["swiss-industrial-tabletop", "layered-gradient-scrim"],
 		});
 
 		const directions = loadAllDirections();
@@ -77,7 +75,7 @@ describe("pmndre/brand N:M art directions and shared looks", () => {
 		assert.equal(sculptural.cards.renderer, null);
 		assert.equal(sculptural.reel.palette, null);
 		assert.equal(sculptural.reel.harmony, "auto");
-		assert.equal(sculptural.reel.wallpaper.source, "generate");
+		assert.equal(sculptural.reel.wallpaper.source, "system");
 		assert.equal(sculptural.reel.wallpaper.renderer, "studio.py");
 
 		const swiss = daBySlug.get("swiss-flat");
@@ -153,7 +151,6 @@ describe("pmndre/brand N:M art directions and shared looks", () => {
 		assert.deepEqual(getAllowedLightingProfiles(resolveLook("paper")), [
 			"swiss-industrial-tabletop",
 			"layered-gradient-scrim",
-			"north-window-editorial",
 		]);
 		assert.equal(getDefaultLightingProfile("slate"), "darkfield-rim-hero");
 		assert.equal(getDefaultLightingProfile("paper"), "swiss-industrial-tabletop");
