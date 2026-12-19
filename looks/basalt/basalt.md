@@ -23,7 +23,7 @@ neutral dark ground under `swiss-flat`.
 | Field    | Value                                                                                     |
 | -------- | ----------------------------------------------------------------------------------------- |
 | Backdrop | Monolithic dark matte basalt slab (`#14161b`, linear `(0.032, 0.035, 0.044)`, roughness `0.78–0.86`, fine micro-mineral bump `0.026`, zero bevels, identical shader on slab and relief blocks) |
-| Relief   | 3D extrusion and grazing shadows are reserved strictly for centerpieces (brand mark/wordmark, monumental index, display titles). All pixel blocks of a logo stay strictly coplanar at uniform height (never self-shadowing across top faces). All metadata, kickers, body copy, and hairline rules stay flush at level 0 with zero shadow |
+| Relief   | 3D extrusion and grazing shadows are reserved strictly for centerpieces (brand mark chevron, monumental index, display titles). All extruded geometry stays strictly coplanar at uniform height (never self-shadowing across top faces). All metadata, kickers, body copy, and hairline rules stay flush at level 0 with zero shadow |
 | Lights   | Primary low horizontal grazing Sun from E-NE -> W-SW (`elevation 8.2°`, `azimuth 106°`, angular diameter `15.0°`, energy `6.2`, neutral-warm `(1.0, 0.99, 0.97)`) casting a long velvety fading penumbra; zero neon or colored rims |
 | World    | Neutral basalt ambient `rgb (0.11, 0.12, 0.15)`, strength `0.34`                          |
 | Exposure | `+0.48 EV` with `AgX - Medium High Contrast` and OpenImageDenoise (`RGB_ALBEDO_NORMAL`)   |
