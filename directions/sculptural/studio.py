@@ -5,7 +5,7 @@ Calibrated verbatim to the approved Poimandre sculptural references
   - Pure 90-degree zero-bevel mathematical extrusion
   - Identical monolithic mineral shader on slab and relief
   - Low grazing E-NE -> W-SW sunlight (`elev ~8.0-8.2 deg`, `azim 106 deg`, `angle 15-16.5 deg`)
-  - Cycles Metal GPU + `AgX - Medium High Contrast` + OIDN `RGB_ALBEDO_NORMAL`
+  - Cycles Metal GPU + `AgX - Medium High Contrast` + OIDN GPU (`RGB_ALBEDO_NORMAL`)
 
 Pure generic primitives (no product-specific card layouts):
   1. Imported by product 3D scenes (`device-reel`) and product card renderers.
@@ -260,7 +260,7 @@ def preset_from_manifest(manifest=None, polarity_override=None, *, look_manifest
     return apply_palette_override(cfg, palette_override)
 
 
-def configure_cycles(scene, *, samples=64, width=1280, height=720, engine="CYCLES", exposure=0.0):
+def configure_cycles(scene, *, samples=32, width=1920, height=1080, engine="CYCLES", exposure=0.0):
     scene.render.engine = engine
     scene.render.resolution_x = int(width)
     scene.render.resolution_y = int(height)
@@ -280,7 +280,7 @@ def configure_cycles(scene, *, samples=64, width=1280, height=720, engine="CYCLE
     if engine == "CYCLES":
         scene.cycles.samples = int(samples)
         scene.cycles.use_adaptive_sampling = True
-        scene.cycles.adaptive_threshold = 0.015
+        scene.cycles.adaptive_threshold = 0.02
         scene.cycles.use_denoising = True
         scene.cycles.denoiser = "OPENIMAGEDENOISE"
         try:
@@ -291,6 +291,7 @@ def configure_cycles(scene, *, samples=64, width=1280, height=720, engine="CYCLE
         scene.cycles.diffuse_bounces = 6
         scene.cycles.glossy_bounces = 2
         scene.cycles.transparent_max_bounces = 2
+        scene.render.use_persistent_data = True
         try:
             prefs = bpy.context.preferences.addons["cycles"].preferences
             prefs.compute_device_type = "METAL"
@@ -300,7 +301,11 @@ def configure_cycles(scene, *, samples=64, width=1280, height=720, engine="CYCLE
                 if dev.type == "METAL":
                     dev.use = True
                     gpu_found = True
+                else:
+                    dev.use = False
             scene.cycles.device = "GPU" if gpu_found else "CPU"
+            if gpu_found and hasattr(scene.cycles, "denoising_use_gpu"):
+                scene.cycles.denoising_use_gpu = True
         except Exception:
             scene.cycles.device = "CPU"
 

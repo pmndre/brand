@@ -50,5 +50,5 @@ mineral light ground under `swiss-flat`.
 | Field    | Value                                                               |
 | -------- | ------------------------------------------------------------------- |
 | Animatic | EEVEE 16 samples, 50%                                               |
-| Test     | Cycles GPU Metal 32 samples (OIDN `RGB_ALBEDO_NORMAL`), 50%         |
-| Final    | Cycles GPU Metal 64 samples (OIDN `RGB_ALBEDO_NORMAL`), 100% (`3840x2160` 4K60) |
+| Test     | Cycles GPU Metal 16 samples (OIDN GPU `RGB_ALBEDO_NORMAL`), 50%     |
+| Final    | Cycles GPU Metal 24–32 samples (OIDN GPU `RGB_ALBEDO_NORMAL`), 100% (`1920x1080` @ 60 fps) |
