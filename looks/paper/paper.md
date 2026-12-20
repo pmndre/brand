@@ -40,4 +40,4 @@ even diffused overhead lighting, zero decorative props, and crisp UI contrast.
 | -------- | ------------------------------------------------------------------- |
 | Animatic | EEVEE 8 samples, 50%                                                |
 | Test     | EEVEE 16 samples, 50%                                               |
-| Final    | EEVEE 32 samples, 100% (`3840x2160` 4K60 or target delivery size)   |
+| Final    | EEVEE 32 samples, 100% (`1920x1080` @ 60 fps or target delivery size) |
