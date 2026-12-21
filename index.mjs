@@ -16,6 +16,7 @@ export const DIRECTIONS_DIR = path.join(BRAND_ROOT, "directions");
 export const LOOKS_DIR = path.join(BRAND_ROOT, "looks");
 export const FONTS_DIR = path.join(BRAND_ROOT, "fonts");
 export const LOGOS_DIR = path.join(BRAND_ROOT, "logos");
+export const ICONS_DIR = path.join(BRAND_ROOT, "icons");
 export const TOKENS_DIR = path.join(BRAND_ROOT, "tokens");
 export const SOUND_DIR = path.join(BRAND_ROOT, "sound");
 

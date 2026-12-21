@@ -6,10 +6,20 @@ Generic brand primitives for Poimandre (`pmndre`) products, starting with **Pine
 
 | Mark | File | Use |
 | :---: | --- | --- |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="logos/pine-mark-centered-dark.svg"><source media="(prefers-color-scheme: light)" srcset="logos/pine-mark-centered-light.svg"><img alt="Pine mark" src="logos/pine-mark-centered-light.svg" height="28"></picture> | `logos/pine-mark-*.svg` | Canonical Pine emblem (intros, outros, display cards, icons, badges, avatars) |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="logos/pmndre-mark-dark.svg"><source media="(prefers-color-scheme: light)" srcset="logos/pmndre-mark-light.svg"><img alt="pmndre mark" src="logos/pmndre-mark-light.svg" height="28"></picture> | `logos/pmndre-mark-*.svg` | Poimandre (`pmndre`) org mark only |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="logos/pine-mark-dark.svg"><source media="(prefers-color-scheme: light)" srcset="logos/pine-mark-light.svg"><img alt="Pine mark" src="logos/pine-mark-light.svg" height="28"></picture> | `logos/pine-mark-*.svg` | Pine product mark (top-right chevron on the 800×800 grid, matching the pmndre chevron) |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="logos/pinecone-mark-dark.svg"><source media="(prefers-color-scheme: light)" srcset="logos/pinecone-mark-light.svg"><img alt="Pinecone mark" src="logos/pinecone-mark-light.svg" height="28"></picture> | `logos/pinecone-mark-*.svg` | Pinecone product mark (lower-left L chevron on the 800×800 grid) |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="logos/pmndre-mark-dark.svg"><source media="(prefers-color-scheme: light)" srcset="logos/pmndre-mark-light.svg"><img alt="pmndre mark" src="logos/pmndre-mark-light.svg" height="28"></picture> | `logos/pmndre-mark-*.svg` | Poimandre (`pmndre`) solid org mark |
 
-Use the verbatim SVGs — no rounding, effects, redraws, or clipped pixel blocks.
+Use the verbatim `800×800` SVGs without recropping, rounding, effects, or redraws.
+
+## App Icons
+
+| Icon | File | Geometry |
+| :---: | --- | --- |
+| <img alt="Pine app icon" src="icons/pine-app-icon.png" width="56" height="56"> | `icons/pine-app-icon.png` | Light top-lit tile (`#ffffff` to `#ececec`, 8% dark hairline), black top-right chevron |
+| <img alt="Pinecone app icon" src="icons/pinecone-app-icon.png" width="56" height="56"> | `icons/pinecone-app-icon.png` | Dark top-lit tile (`#181818` to `#000000`, 10% light hairline), white lower-left L chevron |
+
+Both icons share the same macOS tile grid (`1024×1024` canvas, `824×824` rounded square with `186px` corner radius, `464×464` mark span on the `800×800` grid).
 
 ## Principles
 
@@ -45,7 +55,8 @@ Default material, lighting, and palette finishes — consumers (e.g. `material-t
 
 ```text
 ├── index.mjs       Zero-dependency ESM resolver (listDirections, listLooks, resolveDirection, getAllowedLightingProfiles)
-├── logos/          Verbatim dark & light SVGs
+├── logos/          Verbatim 800×800 dark & light SVGs (Pine, Pinecone, pmndre)
+├── icons/          Canonical 1024×1024 app icons (Pine, Pinecone)
 ├── fonts/          Local variable .woff2 (Archivo, JetBrains Mono)
 ├── tokens/         Source of truth (pine.json), generated CSS & W3C DTCG 2025.10
 ├── directions/     Generic visual systems & Cycles studio primitives (swiss-flat, sculptural)

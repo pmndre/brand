@@ -15,22 +15,51 @@
     "gapUnits": 40,
     "pitchUnits": 280,
     "pineMark": {
-      "role": "canonical Pine product brand mark (solid top-right chevron — sole Pine logo across intros, outros, icons, badges, and display)",
+      "role": "canonical Pine product brand mark (solid top-right chevron in the same 800x800 grid position as pmndreMark)",
       "path": "M560 0H280V240H560V520H800V0H560Z",
-      "gridViewBox": "0 0 800 800",
-      "centeredViewBox": "280 0 520 520",
+      "viewBox": "0 0 800 800",
+      "shapes": 1
+    },
+    "pineconeMark": {
+      "role": "canonical Pinecone product brand mark (solid lower-left L chevron on the 800x800 pmndre grid)",
+      "path": "M0 280H240V560H520V800H0V280Z",
+      "viewBox": "0 0 800 800",
       "shapes": 1
     },
     "pmndreMark": {
-      "role": "Poimandre (pmndre) organization 4-shape pixel P mark",
+      "role": "Poimandre (pmndre) organization solid 4-shape pixel P mark",
       "viewBox": "0 0 800 800",
-      "shapes": 4,
-      "secondaryBlockOpacity": 0.33
+      "shapes": 4
+    },
+    "appIcons": {
+      "canvasPx": 1024,
+      "tilePx": 824,
+      "cornerRadiusPx": 186,
+      "markSpanPx": 464,
+      "gridUnits": 800,
+      "pine": {
+        "file": "icons/pine-app-icon.png",
+        "polarity": "light",
+        "tileTop": "#ffffff",
+        "tileBottom": "#ececec",
+        "borderOpacity": 0.08,
+        "mark": "pineMark",
+        "markColor": "#000000"
+      },
+      "pinecone": {
+        "file": "icons/pinecone-app-icon.png",
+        "polarity": "dark",
+        "tileTop": "#181818",
+        "tileBottom": "#000000",
+        "borderOpacity": 0.10,
+        "mark": "pineconeMark",
+        "markColor": "#ffffff"
+      }
     },
     "rules": [
       "strict right angles only (zero border-radius, blur, or glow)",
-      "use pineMark (solid chevron) as the sole Pine logo across intros, outros, display cards, app icons, and badges — pair with Archivo/JetBrains Mono text rather than a pixel block wordmark",
-      "use pmndreMark exclusively for the Poimandre organization mark — pineMark derives directly from its top-right chevron"
+      "keep pineMark and pineconeMark on the full 800x800 viewBox so each chevron sits in its canonical grid position (never recrop or recenter)",
+      "render pmndreMark solid across all four shapes (white on dark grounds, #171922 on light grounds)"
     ]
   },
   "grid": {
