@@ -12,6 +12,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const BRAND_ROOT = path.dirname(fileURLToPath(import.meta.url));
+export const CARDS_DIR = path.join(BRAND_ROOT, "cards");
 export const DIRECTIONS_DIR = path.join(BRAND_ROOT, "directions");
 export const LOOKS_DIR = path.join(BRAND_ROOT, "looks");
 export const FONTS_DIR = path.join(BRAND_ROOT, "fonts");
