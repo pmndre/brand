@@ -63,7 +63,8 @@ Default material, lighting, and palette finishes — consumers (e.g. `material-t
 ## Files
 
 ```text
-├── index.mjs       Zero-dependency ESM resolver (listDirections, listLooks, resolveDirection, getAllowedLightingProfiles)
+├── index.mjs       Zero-dependency ESM resolver (CARDS_DIR, listDirections, listLooks, resolveDirection, getAllowedLightingProfiles)
+├── cards/          Generic multi-format title card templates (intro, feature, outro, card-base.css)
 ├── logos/          Verbatim 800×800 dark & light SVGs (Pine, Pinecone, pmndre)
 ├── icons/          Canonical 1024×1024 SVG app icons (Pine, Pinecone)
 ├── avatars/        Round 1024×1024 SVG avatars (Pine, Pinecone, pmndre)

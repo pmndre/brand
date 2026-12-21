@@ -7,6 +7,7 @@ import { renderLookPaletteSvg } from "./build-look-palettes.mjs";
 import { loadAllDirections, loadAllLooks, validateDirectionDir, validateLookDir } from "./check-directions.mjs";
 import {
 	BRAND_ROOT,
+	CARDS_DIR,
 	DIRECTIONS_DIR,
 	FONTS_DIR,
 	ICONS_DIR,
@@ -79,6 +80,13 @@ describe("pmndre/brand art directions and shared looks", () => {
 	it("exposes a clean zero-dependency ESM API from index.mjs for product consumers", () => {
 		assert.ok(existsSync(join(BRAND_ROOT, "index.mjs")));
 		assert.ok(existsSync(join(BRAND_ROOT, "package.json")));
+		assert.equal(CARDS_DIR, join(BRAND_ROOT, "cards"));
+		for (const cardFile of ["card-base.css", "intro.html", "feature.html", "outro.html"]) {
+			assert.ok(existsSync(join(CARDS_DIR, cardFile)), `missing cards/${cardFile}`);
+		}
+		assert.match(readFileSync(join(CARDS_DIR, "card-base.css"), "utf8"), /\.\.\/tokens\/pine\.css/);
+		assert.match(readFileSync(join(CARDS_DIR, "intro.html"), "utf8"), /data-brand-logo="pine-mark"/);
+		assert.match(readFileSync(join(CARDS_DIR, "outro.html"), "utf8"), /data-brand-logo="pine-mark"/);
 		assert.equal(DIRECTIONS_DIR, join(BRAND_ROOT, "directions"));
 		assert.equal(LOOKS_DIR, join(BRAND_ROOT, "looks"));
 		assert.equal(FONTS_DIR, join(BRAND_ROOT, "fonts"));
