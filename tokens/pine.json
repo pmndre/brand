@@ -38,7 +38,8 @@
       "markSpanPx": 464,
       "gridUnits": 800,
       "pine": {
-        "file": "icons/pine-app-icon.svg",
+        "svg": "icons/pine-app-icon.svg",
+        "png": "icons/pine-app-icon.png",
         "polarity": "light",
         "tileTop": "#ffffff",
         "tileBottom": "#ececec",
@@ -47,7 +48,8 @@
         "markColor": "#000000"
       },
       "pinecone": {
-        "file": "icons/pinecone-app-icon.svg",
+        "svg": "icons/pinecone-app-icon.svg",
+        "png": "icons/pinecone-app-icon.png",
         "polarity": "dark",
         "tileTop": "#181818",
         "tileBottom": "#000000",
@@ -62,7 +64,8 @@
       "markSpanPx": 560,
       "gridUnits": 800,
       "pine": {
-        "file": "avatars/pine-avatar.svg",
+        "svg": "avatars/pine-avatar.svg",
+        "png": "avatars/pine-avatar.png",
         "polarity": "light",
         "bgTop": "#ffffff",
         "bgBottom": "#ececec",
@@ -71,7 +74,8 @@
         "markColor": "#000000"
       },
       "pinecone": {
-        "file": "avatars/pinecone-avatar.svg",
+        "svg": "avatars/pinecone-avatar.svg",
+        "png": "avatars/pinecone-avatar.png",
         "polarity": "dark",
         "bgTop": "#181818",
         "bgBottom": "#000000",
@@ -80,7 +84,8 @@
         "markColor": "#ffffff"
       },
       "pmndre": {
-        "file": "avatars/pmndre-avatar.svg",
+        "svg": "avatars/pmndre-avatar.svg",
+        "png": "avatars/pmndre-avatar.png",
         "polarity": "light",
         "bgTop": "#ffffff",
         "bgBottom": "#ececec",

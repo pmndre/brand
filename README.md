@@ -4,32 +4,32 @@ Generic brand primitives for Poimandre (`pmndre`) products, starting with **Pine
 
 ## Logos
 
-| Mark | File | Use |
+| Mark | Files | Use |
 | :---: | --- | --- |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="logos/pine-mark-dark.svg"><source media="(prefers-color-scheme: light)" srcset="logos/pine-mark-light.svg"><img alt="Pine mark" src="logos/pine-mark-light.svg" height="28"></picture> | `logos/pine-mark-*.svg` | Pine product mark (top-right chevron on the 800×800 grid, matching the pmndre chevron) |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="logos/pinecone-mark-dark.svg"><source media="(prefers-color-scheme: light)" srcset="logos/pinecone-mark-light.svg"><img alt="Pinecone mark" src="logos/pinecone-mark-light.svg" height="28"></picture> | `logos/pinecone-mark-*.svg` | Pinecone product mark (lower-left L chevron on the 800×800 grid) |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="logos/pmndre-mark-dark.svg"><source media="(prefers-color-scheme: light)" srcset="logos/pmndre-mark-light.svg"><img alt="pmndre mark" src="logos/pmndre-mark-light.svg" height="28"></picture> | `logos/pmndre-mark-*.svg` | Poimandre (`pmndre`) solid org mark |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="logos/pine-mark-dark.svg"><source media="(prefers-color-scheme: light)" srcset="logos/pine-mark-light.svg"><img alt="Pine mark" src="logos/pine-mark-light.svg" height="28"></picture> | Dark: [SVG](logos/pine-mark-dark.svg) · [PNG](logos/pine-mark-dark.png)<br>Light: [SVG](logos/pine-mark-light.svg) · [PNG](logos/pine-mark-light.png) | Pine product mark (top-right chevron on the 800×800 grid, matching the pmndre chevron) |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="logos/pinecone-mark-dark.svg"><source media="(prefers-color-scheme: light)" srcset="logos/pinecone-mark-light.svg"><img alt="Pinecone mark" src="logos/pinecone-mark-light.svg" height="28"></picture> | Dark: [SVG](logos/pinecone-mark-dark.svg) · [PNG](logos/pinecone-mark-dark.png)<br>Light: [SVG](logos/pinecone-mark-light.svg) · [PNG](logos/pinecone-mark-light.png) | Pinecone product mark (lower-left L chevron on the 800×800 grid) |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="logos/pmndre-mark-dark.svg"><source media="(prefers-color-scheme: light)" srcset="logos/pmndre-mark-light.svg"><img alt="pmndre mark" src="logos/pmndre-mark-light.svg" height="28"></picture> | Dark: [SVG](logos/pmndre-mark-dark.svg) · [PNG](logos/pmndre-mark-dark.png)<br>Light: [SVG](logos/pmndre-mark-light.svg) · [PNG](logos/pmndre-mark-light.png) | Poimandre (`pmndre`) solid org mark |
 
-Use the verbatim `800×800` SVGs without recropping, rounding, effects, or redraws.
+Use the verbatim `800×800` SVGs (or matching `800×800` PNGs) without recropping, rounding, effects, or redraws.
 
 ## App Icons
 
-| Icon | File | Geometry |
+| Icon | Files | Geometry |
 | :---: | --- | --- |
-| <img alt="Pine app icon" src="icons/pine-app-icon.svg" width="56" height="56"> | `icons/pine-app-icon.svg` | Light top-lit tile (`#ffffff` to `#ececec`, 8% dark hairline), black top-right chevron |
-| <img alt="Pinecone app icon" src="icons/pinecone-app-icon.svg" width="56" height="56"> | `icons/pinecone-app-icon.svg` | Dark top-lit tile (`#181818` to `#000000`, 10% light hairline), white lower-left L chevron |
+| <img alt="Pine app icon" src="icons/pine-app-icon.svg" width="56" height="56"> | [SVG](icons/pine-app-icon.svg) · [PNG](icons/pine-app-icon.png) | Light top-lit tile (`#ffffff` to `#ececec`, 8% dark hairline), black top-right chevron |
+| <img alt="Pinecone app icon" src="icons/pinecone-app-icon.svg" width="56" height="56"> | [SVG](icons/pinecone-app-icon.svg) · [PNG](icons/pinecone-app-icon.png) | Dark top-lit tile (`#181818` to `#000000`, 10% light hairline), white lower-left L chevron |
 
-Both icons are verbatim `1024×1024` SVGs sharing the same macOS tile grid (`824×824` rounded square with `186px` corner radius, `464×464` mark span on the `800×800` grid).
+Both icons ship as `1024×1024` SVGs and PNGs sharing the same macOS tile grid (`824×824` rounded square with `186px` corner radius, `464×464` mark span on the `800×800` grid).
 
 ## Avatars
 
-| Avatar | File | Geometry |
+| Avatar | Files | Geometry |
 | :---: | --- | --- |
-| <img alt="Pine avatar" src="avatars/pine-avatar.svg" width="56" height="56"> | `avatars/pine-avatar.svg` | Light circle (`#ffffff` to `#ececec`, 8% dark hairline), black top-right chevron |
-| <img alt="Pinecone avatar" src="avatars/pinecone-avatar.svg" width="56" height="56"> | `avatars/pinecone-avatar.svg` | Dark circle (`#181818` to `#000000`, 10% light hairline), white lower-left L chevron |
-| <img alt="pmndre avatar" src="avatars/pmndre-avatar.svg" width="56" height="56"> | `avatars/pmndre-avatar.svg` | Light circle (`#ffffff` to `#ececec`, 8% dark hairline), solid black `pmndre` mark |
+| <img alt="Pine avatar" src="avatars/pine-avatar.svg" width="56" height="56"> | [SVG](avatars/pine-avatar.svg) · [PNG](avatars/pine-avatar.png) | Light circle (`#ffffff` to `#ececec`, 8% dark hairline), black top-right chevron |
+| <img alt="Pinecone avatar" src="avatars/pinecone-avatar.svg" width="56" height="56"> | [SVG](avatars/pinecone-avatar.svg) · [PNG](avatars/pinecone-avatar.png) | Dark circle (`#181818` to `#000000`, 10% light hairline), white lower-left L chevron |
+| <img alt="pmndre avatar" src="avatars/pmndre-avatar.svg" width="56" height="56"> | [SVG](avatars/pmndre-avatar.svg) · [PNG](avatars/pmndre-avatar.png) | Light circle (`#ffffff` to `#ececec`, 8% dark hairline), solid black `pmndre` mark |
 
-Round circle SVGs (`1024×1024` canvas, `560×560` mark span on the `800×800` grid) for profile badges, social accounts, and org icons.
+Round circle `1024×1024` SVGs and PNGs (`560×560` mark span on the `800×800` grid) for profile badges, social accounts, and org icons.
 
 ## Principles
 
@@ -65,9 +65,9 @@ Default material, lighting, and palette finishes — consumers (e.g. `material-t
 ```text
 ├── index.mjs       Zero-dependency ESM resolver (CARDS_DIR, listDirections, listLooks, resolveDirection, getAllowedLightingProfiles)
 ├── cards/          Generic multi-format title card templates (intro, feature, outro, card-base.css)
-├── logos/          Verbatim 800×800 dark & light SVGs (Pine, Pinecone, pmndre)
-├── icons/          Canonical 1024×1024 SVG app icons (Pine, Pinecone)
-├── avatars/        Round 1024×1024 SVG avatars (Pine, Pinecone, pmndre)
+├── logos/          Verbatim 800×800 dark & light SVGs and PNGs (Pine, Pinecone, pmndre)
+├── icons/          Canonical 1024×1024 SVG and PNG app icons (Pine, Pinecone)
+├── avatars/        Round 1024×1024 SVG and PNG avatars (Pine, Pinecone, pmndre)
 ├── fonts/          Local variable .woff2 (Archivo, JetBrains Mono)
 ├── tokens/         Source of truth (pine.json), generated CSS & W3C DTCG 2025.10
 ├── directions/     Generic visual systems (swiss-flat)
