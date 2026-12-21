@@ -16,10 +16,20 @@ Use the verbatim `800×800` SVGs without recropping, rounding, effects, or redra
 
 | Icon | File | Geometry |
 | :---: | --- | --- |
-| <img alt="Pine app icon" src="icons/pine-app-icon.png" width="56" height="56"> | `icons/pine-app-icon.png` | Light top-lit tile (`#ffffff` to `#ececec`, 8% dark hairline), black top-right chevron |
-| <img alt="Pinecone app icon" src="icons/pinecone-app-icon.png" width="56" height="56"> | `icons/pinecone-app-icon.png` | Dark top-lit tile (`#181818` to `#000000`, 10% light hairline), white lower-left L chevron |
+| <img alt="Pine app icon" src="icons/pine-app-icon.svg" width="56" height="56"> | `icons/pine-app-icon.svg` | Light top-lit tile (`#ffffff` to `#ececec`, 8% dark hairline), black top-right chevron |
+| <img alt="Pinecone app icon" src="icons/pinecone-app-icon.svg" width="56" height="56"> | `icons/pinecone-app-icon.svg` | Dark top-lit tile (`#181818` to `#000000`, 10% light hairline), white lower-left L chevron |
 
-Both icons share the same macOS tile grid (`1024×1024` canvas, `824×824` rounded square with `186px` corner radius, `464×464` mark span on the `800×800` grid).
+Both icons are verbatim `1024×1024` SVGs sharing the same macOS tile grid (`824×824` rounded square with `186px` corner radius, `464×464` mark span on the `800×800` grid).
+
+## Avatars
+
+| Avatar | File | Geometry |
+| :---: | --- | --- |
+| <img alt="Pine avatar" src="avatars/pine-avatar.svg" width="56" height="56"> | `avatars/pine-avatar.svg` | Light circle (`#ffffff` to `#ececec`, 8% dark hairline), black top-right chevron |
+| <img alt="Pinecone avatar" src="avatars/pinecone-avatar.svg" width="56" height="56"> | `avatars/pinecone-avatar.svg` | Dark circle (`#181818` to `#000000`, 10% light hairline), white lower-left L chevron |
+| <img alt="pmndre avatar" src="avatars/pmndre-avatar.svg" width="56" height="56"> | `avatars/pmndre-avatar.svg` | Light circle (`#ffffff` to `#ececec`, 8% dark hairline), solid black `pmndre` mark |
+
+Round circle SVGs (`1024×1024` canvas, `560×560` mark span on the `800×800` grid) for profile badges, social accounts, and org icons.
 
 ## Principles
 
@@ -55,7 +65,8 @@ Default material, lighting, and palette finishes — consumers (e.g. `material-t
 ```text
 ├── index.mjs       Zero-dependency ESM resolver (listDirections, listLooks, resolveDirection, getAllowedLightingProfiles)
 ├── logos/          Verbatim 800×800 dark & light SVGs (Pine, Pinecone, pmndre)
-├── icons/          Canonical 1024×1024 app icons (Pine, Pinecone)
+├── icons/          Canonical 1024×1024 SVG app icons (Pine, Pinecone)
+├── avatars/        Round 1024×1024 SVG avatars (Pine, Pinecone, pmndre)
 ├── fonts/          Local variable .woff2 (Archivo, JetBrains Mono)
 ├── tokens/         Source of truth (pine.json), generated CSS & W3C DTCG 2025.10
 ├── directions/     Generic visual systems (swiss-flat)

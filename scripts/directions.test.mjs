@@ -10,6 +10,7 @@ import {
 	DIRECTIONS_DIR,
 	FONTS_DIR,
 	ICONS_DIR,
+	AVATARS_DIR,
 	LOOKS_DIR,
 	getAllowedLightingProfiles,
 	getDefaultLightingProfile,
@@ -82,6 +83,7 @@ describe("pmndre/brand art directions and shared looks", () => {
 		assert.equal(LOOKS_DIR, join(BRAND_ROOT, "looks"));
 		assert.equal(FONTS_DIR, join(BRAND_ROOT, "fonts"));
 		assert.equal(ICONS_DIR, join(BRAND_ROOT, "icons"));
+		assert.equal(AVATARS_DIR, join(BRAND_ROOT, "avatars"));
 
 		assert.deepEqual(
 			listDirections().map((d) => d.slug),

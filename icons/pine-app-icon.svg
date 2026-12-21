@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" fill="none" role="img" aria-label="Pine app icon">
+  <defs>
+    <linearGradient id="pine-tile" x1="0" y1="100" x2="0" y2="924" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#ececec"/>
+    </linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#pine-tile)"/>
+  <rect x="100.5" y="100.5" width="823" height="823" rx="185.5" stroke="#000000" stroke-opacity="0.08"/>
+  <path transform="translate(280 280) scale(0.58)" fill-rule="evenodd" clip-rule="evenodd" d="M560 0H280V240H560V520H800V0H560Z" fill="#000000"/>
+</svg>

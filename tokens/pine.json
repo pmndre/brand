@@ -38,7 +38,7 @@
       "markSpanPx": 464,
       "gridUnits": 800,
       "pine": {
-        "file": "icons/pine-app-icon.png",
+        "file": "icons/pine-app-icon.svg",
         "polarity": "light",
         "tileTop": "#ffffff",
         "tileBottom": "#ececec",
@@ -47,13 +47,46 @@
         "markColor": "#000000"
       },
       "pinecone": {
-        "file": "icons/pinecone-app-icon.png",
+        "file": "icons/pinecone-app-icon.svg",
         "polarity": "dark",
         "tileTop": "#181818",
         "tileBottom": "#000000",
         "borderOpacity": 0.10,
         "mark": "pineconeMark",
         "markColor": "#ffffff"
+      }
+    },
+    "avatars": {
+      "canvasPx": 1024,
+      "radiusPx": 512,
+      "markSpanPx": 560,
+      "gridUnits": 800,
+      "pine": {
+        "file": "avatars/pine-avatar.svg",
+        "polarity": "light",
+        "bgTop": "#ffffff",
+        "bgBottom": "#ececec",
+        "borderOpacity": 0.08,
+        "mark": "pineMark",
+        "markColor": "#000000"
+      },
+      "pinecone": {
+        "file": "avatars/pinecone-avatar.svg",
+        "polarity": "dark",
+        "bgTop": "#181818",
+        "bgBottom": "#000000",
+        "borderOpacity": 0.10,
+        "mark": "pineconeMark",
+        "markColor": "#ffffff"
+      },
+      "pmndre": {
+        "file": "avatars/pmndre-avatar.svg",
+        "polarity": "light",
+        "bgTop": "#ffffff",
+        "bgBottom": "#ececec",
+        "borderOpacity": 0.08,
+        "mark": "pmndreMark",
+        "markColor": "#000000"
       }
     },
     "rules": [
