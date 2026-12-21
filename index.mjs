@@ -20,11 +20,6 @@ export const ICONS_DIR = path.join(BRAND_ROOT, "icons");
 export const TOKENS_DIR = path.join(BRAND_ROOT, "tokens");
 export const SOUND_DIR = path.join(BRAND_ROOT, "sound");
 
-const LEGACY_DIRECTION_ALIASES = {
-	"sculptural-basalt": { direction: "sculptural", look: "basalt" },
-	"sculptural-alabaster": { direction: "sculptural", look: "alabaster" },
-};
-
 function expandHome(p) {
 	if (typeof p === "string" && p.startsWith("~/")) {
 		return path.join(os.homedir(), p.slice(2));
@@ -33,8 +28,8 @@ function expandHome(p) {
 }
 
 /**
- * Splits a combined direction spec (`sculptural/alabaster`, `sculptural:alabaster`,
- * or legacy alias `sculptural-basalt`) into `{ direction, look }`.
+ * Splits a combined direction spec (`swiss-flat/paper` or `swiss-flat:paper`)
+ * into `{ direction, look }`.
  */
 export function parseDirectionAndLookSpec(spec, lookOverride = null) {
 	const rawLook = lookOverride && String(lookOverride).trim() ? String(lookOverride).trim() : null;
@@ -51,10 +46,6 @@ export function parseDirectionAndLookSpec(spec, lookOverride = null) {
 		fs.existsSync(expanded);
 	if (isLocalPath) {
 		return { direction: raw, look: rawLook };
-	}
-	if (raw in LEGACY_DIRECTION_ALIASES) {
-		const mapped = LEGACY_DIRECTION_ALIASES[raw];
-		return { direction: mapped.direction, look: rawLook || mapped.look };
 	}
 	const sepMatch = /^([a-z0-9-]+)[/:]([a-z0-9-]+)$/i.exec(raw);
 	if (sepMatch) {

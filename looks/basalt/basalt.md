@@ -2,9 +2,7 @@
 
 Honed matte dark volcanic basalt finish (`#14161b` base, linear `rgb (0.032, 0.035, 0.044)`,
 `roughness 0.82 +- 0.04`, fine procedural mineral micro-grain, `AgX - Medium High Contrast`).
-Shared across directions: used with Cycles grazing E-NE -> W-SW sunlight (`elev 8.2°`,
-`azim 106°`, `spread 15.0°`, `sun 6.2`, `exposure 0.48`) under `sculptural`, or as a deep
-neutral dark ground under `swiss-flat`.
+Deep neutral dark ground compatible with `swiss-flat`.
 
 ## Film
 
@@ -15,7 +13,7 @@ neutral dark ground under `swiss-flat`.
 | Shot length   | 2.0–4.0 seconds                                                     |
 | Sound         | Muted `pmndre/brand` felt cues (`<= 850 Hz` LPF, `-22 dBFS` peak)   |
 | Text on film  | None on 3D shots; title cards carry typography                      |
-| End card      | Consumer product end card template (`--direction sculptural --look basalt`) |
+| End card      | Consumer product end card template (`--direction swiss-flat --look basalt`) |
 | Delivery test | Velvety basalt texture and long E-NE -> W-SW penumbra with razor-sharp UI |
 
 ## Studio and light

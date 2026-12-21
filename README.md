@@ -29,7 +29,7 @@ Both icons share the same macOS tile grid (`1024×1024` canvas, `824×824` round
 - **Typography** — variable `Archivo` + `JetBrains Mono`.
 - **Adaptive palettes** — [material-theme-builder](https://github.com/abernier/material-theme-builder) + Google MCU.
 - **Quiet motion** — cross-fade default, subtractive title cards.
-- **Directions & Looks (N:M)** — visual systems under `directions/` (`swiss-flat`, `sculptural`) compose with shared material/palette finishes under `looks/` (`basalt`, `alabaster`, `slate`, `paper`). One direction supports multiple looks, and one look can be shared across multiple directions.
+- **Directions & Looks** — visual systems under `directions/` (`swiss-flat`) compose with shared material/palette finishes under `looks/` (`slate`, `paper`, `basalt`, `alabaster`).
 - **Three-axis film separation** — `@pmndre/brand` exclusively owns the **Production Design / Lookdev** layer (set geometry, mineral materials, `mtb` palettes, sound, and per-look `lighting` compatibility allowlists), while generic **Lighting / Gaffer** and **Camera / Optics** primitives live in `device-reel`. This mirrors the cinema department split ([ASC](https://theasc.com/article/back-in-time-making-once-upon-a-time-in-hollywood)), isolated hardware-surface studio lighting ([Peter Belanger on Apple product photography](https://theverge.com/2013/5/8/4311868/the-illusion-of-simplicity-photographer-peter-belanger-on-shooting)), Pixar's separation of Lookdev, Layout, and reusable Lighting Kits ([Post Magazine](https://postmagazine.com/publications/2022/july-august-2022/disney-pixars-lightyear), [Production Designers Collective](https://productiondesignerscollective.org/how-do-you-define-production-design-for-animation)), and angle-of-incidence fundamentals (*Light: Science and Magic* by Hunter, Biver & Fuqua).
 - **Muted sound** — low-pitched, damped, discreet felt cues (`<= 850 Hz` 4th-order LPF, `-22 dBFS` peak; never sharp, bright, clicky, or metallic).
 
@@ -38,7 +38,6 @@ Both icons share the same macOS tile grid (`1024×1024` canvas, `824×824` round
 | Previews (click for 1080p) | Direction | Compatible looks (default first) | Engine (`draft/final`) | Transition |
 | :---: | --- | --- | --- | --- |
 | <a href="directions/swiss-flat/preview-slate.webp"><img alt="Swiss Flat · Slate" src="directions/swiss-flat/thumb-slate.webp" width="136"></a> <a href="directions/swiss-flat/preview-paper.webp"><img alt="Swiss Flat · Paper" src="directions/swiss-flat/thumb-paper.webp" width="136"></a> | `swiss-flat` | `slate`, `paper`, `basalt`, `alabaster` | `eevee/eevee` | `fade` |
-| <a href="directions/sculptural/preview-basalt.webp"><img alt="Sculptural · Basalt" src="directions/sculptural/thumb-basalt.webp" width="136"></a> <a href="directions/sculptural/preview-alabaster.webp"><img alt="Sculptural · Alabaster" src="directions/sculptural/thumb-alabaster.webp" width="136"></a> | `sculptural` | `basalt`, `alabaster` | `eevee/cycles` | `dip` |
 
 ## Shared Looks
 
@@ -46,8 +45,8 @@ Default material, lighting, and palette finishes — consumers (e.g. `material-t
 
 | Look | Polarity | Palette | Ground | Default lighting | Used by directions | Studio guide |
 | --- | --- | :---: | --- | --- | --- | --- |
-| `basalt` | `dark` | <img alt="Basalt palette" src="looks/basalt/palette.svg" width="120" height="20"> | `#14161b` | `layered-gradient-scrim` | `sculptural`, `swiss-flat` | `looks/basalt/basalt.md` |
-| `alabaster` | `light` | <img alt="Alabaster palette" src="looks/alabaster/palette.svg" width="120" height="20"> | `#f4f4f2` | `layered-gradient-scrim` | `sculptural`, `swiss-flat` | `looks/alabaster/alabaster.md` |
+| `basalt` | `dark` | <img alt="Basalt palette" src="looks/basalt/palette.svg" width="120" height="20"> | `#14161b` | `layered-gradient-scrim` | `swiss-flat` | `looks/basalt/basalt.md` |
+| `alabaster` | `light` | <img alt="Alabaster palette" src="looks/alabaster/palette.svg" width="120" height="20"> | `#f4f4f2` | `layered-gradient-scrim` | `swiss-flat` | `looks/alabaster/alabaster.md` |
 | `slate` | `dark` | <img alt="Slate palette" src="looks/slate/palette.svg" width="120" height="20"> | `#1b1e28` | `darkfield-rim-hero` | `swiss-flat` | `looks/slate/slate.md` |
 | `paper` | `light` | <img alt="Paper palette" src="looks/paper/palette.svg" width="120" height="20"> | `#ededeb` | `swiss-industrial-tabletop` | `swiss-flat` | `looks/paper/paper.md` |
 
@@ -59,7 +58,7 @@ Default material, lighting, and palette finishes — consumers (e.g. `material-t
 ├── icons/          Canonical 1024×1024 app icons (Pine, Pinecone)
 ├── fonts/          Local variable .woff2 (Archivo, JetBrains Mono)
 ├── tokens/         Source of truth (pine.json), generated CSS & W3C DTCG 2025.10
-├── directions/     Generic visual systems & Cycles studio primitives (swiss-flat, sculptural)
+├── directions/     Generic visual systems (swiss-flat)
 ├── looks/          Shared material, lighting & palette finishes (basalt, alabaster, slate, paper)
 ├── sound/          Procedural felt-cue synth (pine-sound.mjs) & wav/ one-shots
 ├── design-system/  Standalone Pine Design brand sheet

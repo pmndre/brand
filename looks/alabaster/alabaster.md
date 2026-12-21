@@ -2,9 +2,7 @@
 
 Raw carved light mineral plaster finish (`#f4f4f2` base, linear `rgb (0.87, 0.87, 0.855)`,
 `roughness 0.88 +- 0.04`, subtle plaster micro-grain, `AgX - Medium High Contrast`).
-Shared across directions: used with Cycles grazing E-NE -> W-SW sunlight (`elev 8.0°`,
-`azim 106°`, `spread 16.5°`, `sun 4.6`, `exposure 0.72`) under `sculptural`, or as a warm
-mineral light ground under `swiss-flat`.
+Warm mineral light ground compatible with `swiss-flat`.
 
 ## Film
 
@@ -15,7 +13,7 @@ mineral light ground under `swiss-flat`.
 | Shot length   | 2.0–4.0 seconds                                                     |
 | Sound         | Muted `pmndre/brand` felt cues (`<= 850 Hz` LPF, `-22 dBFS` peak)   |
 | Text on film  | None on 3D shots; title cards carry typography                      |
-| End card      | Consumer product end card template (`--direction sculptural --look alabaster`) |
+| End card      | Consumer product end card template (`--direction swiss-flat --look alabaster`) |
 | Delivery test | Airy white-on-white alabaster relief and soft long shadow with crisp dark UI contrast |
 
 ## Studio and light
