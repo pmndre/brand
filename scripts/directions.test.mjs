@@ -85,6 +85,9 @@ describe("pmndre/brand art directions and shared looks", () => {
 			assert.ok(existsSync(join(CARDS_DIR, cardFile)), `missing cards/${cardFile}`);
 		}
 		assert.match(readFileSync(join(CARDS_DIR, "card-base.css"), "utf8"), /\.\.\/tokens\/pine\.css/);
+		assert.match(readFileSync(join(CARDS_DIR, "card-base.css"), "utf8"), /\.h1\.is-fitted/);
+		assert.match(readFileSync(join(CARDS_DIR, "card-base.css"), "utf8"), /\.h1\.is-clamped/);
+		assert.match(readFileSync(join(CARDS_DIR, "feature.html"), "utf8"), /__cardFitReady/);
 		assert.match(readFileSync(join(CARDS_DIR, "intro.html"), "utf8"), /data-brand-logo="pine-mark"/);
 		assert.match(readFileSync(join(CARDS_DIR, "outro.html"), "utf8"), /data-brand-logo="pine-mark"/);
 		assert.equal(DIRECTIONS_DIR, join(BRAND_ROOT, "directions"));
