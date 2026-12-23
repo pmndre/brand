@@ -57,6 +57,127 @@
           if (el) el.textContent = val;
         }
       }
+
+      const fitCopy = () => {
+        const frame = document.querySelector(".frame");
+        const main = document.querySelector(".feat-main");
+        const idxWrap = document.querySelector(".idx-wrap");
+        const copyWrap = document.querySelector(".copy-wrap");
+        const kicker = document.querySelector('[data-slot="kicker"]');
+        const h1 = document.querySelector('[data-slot="title"]');
+        const sub = document.querySelector('[data-slot="subtitle"]');
+        if (!frame || !main || !idxWrap || !copyWrap || !h1) return;
+
+        // Reset to canonical CSS tokens before measuring
+        h1.style.fontSize = "";
+        h1.style.lineHeight = "";
+        h1.style.removeProperty("--h1-clamp-lines");
+        h1.classList.remove("is-fitted", "is-clamped");
+        if (sub) {
+          sub.style.fontSize = "";
+          sub.classList.remove("is-clamped");
+        }
+
+        const frameStyle = getComputedStyle(frame);
+        const safeH =
+          frame.clientHeight -
+          (parseFloat(frameStyle.paddingTop) || 0) -
+          (parseFloat(frameStyle.paddingBottom) || 0);
+        const idxRect = idxWrap.getBoundingClientRect();
+        const copyRect = copyWrap.getBoundingClientRect();
+        const stacked = copyRect.top >= idxRect.bottom - 4;
+        const mainStyle = getComputedStyle(main);
+        const rowGap = parseFloat(mainStyle.rowGap) || 0;
+        const availH = stacked
+          ? Math.max(safeH * 0.42, safeH - idxRect.height - rowGap)
+          : safeH * 0.88;
+
+        const cwStyle = getComputedStyle(copyWrap);
+        const availW = Math.max(
+          1,
+          copyWrap.clientWidth -
+            (parseFloat(cwStyle.paddingLeft) || 0) -
+            (parseFloat(cwStyle.paddingRight) || 0),
+        );
+
+        const baseSize = parseFloat(getComputedStyle(h1).fontSize) || 75;
+        const kickerSize = kicker ? parseFloat(getComputedStyle(kicker).fontSize) || 26 : 26;
+        const minH1Size = Math.max(kickerSize * 1.32, baseSize * 0.48);
+        const comfortLines = stacked ? 4 : 3;
+        const maxFallbackLines = stacked ? 5 : 4;
+
+        const measureLines = () => {
+          const st = getComputedStyle(h1);
+          const lh = parseFloat(st.lineHeight) || parseFloat(st.fontSize) * 0.94;
+          return Math.max(1, Math.round(h1.getBoundingClientRect().height / Math.max(1, lh)));
+        };
+
+        const fits = (maxLines) => {
+          const overflowX =
+            h1.scrollWidth > availW + 2 || copyWrap.scrollWidth > copyWrap.clientWidth + 2;
+          const copyH = copyWrap.getBoundingClientRect().height;
+          return copyH <= availH + 1 && !overflowX && measureLines() <= maxLines;
+        };
+
+        // Leave short editorial headlines at 100% canonical scale
+        if (fits(comfortLines)) return;
+
+        // Relax narrow ch cap so scaled headlines use the full Swiss column cleanly
+        h1.classList.add("is-fitted");
+
+        const applySize = (px) => {
+          h1.style.fontSize = `${px.toFixed(2)}px`;
+          h1.style.lineHeight = px < baseSize * 0.82 ? "0.98" : "0.94";
+        };
+
+        const searchBestSize = (maxLines) => {
+          applySize(baseSize);
+          if (fits(maxLines)) return baseSize;
+          applySize(minH1Size);
+          if (!fits(maxLines)) return null;
+          let lo = minH1Size;
+          let hi = baseSize;
+          for (let i = 0; i < 12; i++) {
+            const mid = (lo + hi) * 0.5;
+            applySize(mid);
+            if (fits(maxLines)) lo = mid;
+            else hi = mid;
+          }
+          applySize(lo);
+          return lo;
+        };
+
+        let chosen = searchBestSize(comfortLines);
+        if (chosen === null) {
+          chosen = searchBestSize(maxFallbackLines);
+        }
+
+        // Last-resort safety clamp if an extreme raw string still overflows the safe box
+        if (chosen === null) {
+          applySize(minH1Size);
+          if (sub && sub.textContent.trim()) {
+            sub.classList.add("is-clamped");
+          }
+          if (copyWrap.getBoundingClientRect().height > availH + 1) {
+            const st = getComputedStyle(h1);
+            const lh = parseFloat(st.lineHeight) || minH1Size * 0.98;
+            const otherH = copyWrap.getBoundingClientRect().height - h1.getBoundingClientRect().height;
+            const fitLines = Math.max(2, Math.min(maxFallbackLines, Math.floor((availH - otherH) / Math.max(1, lh))));
+            h1.style.setProperty("--h1-clamp-lines", String(fitLines));
+            h1.classList.add("is-clamped");
+          }
+        }
+      };
+
+      const runFit = () => {
+        fitCopy();
+        return true;
+      };
+      runFit();
+      window.__cardFitReady = (document.fonts ? document.fonts.ready : Promise.resolve()).then(
+        () => new Promise((resolve) => requestAnimationFrame(() => resolve(runFit()))),
+      );
+      window.addEventListener("resize", fitCopy);
     })();
   </script>
 </body>
