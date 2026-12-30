@@ -21,6 +21,8 @@ export const ICONS_DIR = path.join(BRAND_ROOT, "icons");
 export const AVATARS_DIR = path.join(BRAND_ROOT, "avatars");
 export const TOKENS_DIR = path.join(BRAND_ROOT, "tokens");
 export const SOUND_DIR = path.join(BRAND_ROOT, "sound");
+export const STORYBOARD_DIR = path.join(BRAND_ROOT, "storyboard");
+export const STORYBOARD_CSS = path.join(STORYBOARD_DIR, "storyboard.css");
 
 function expandHome(p) {
 	if (typeof p === "string" && p.startsWith("~/")) {

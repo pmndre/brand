@@ -1,0 +1,100 @@
+/* Poimandre Drawn Storyboard Skin — Swiss-Flat Pre-Production Shooting Board
+ *
+ * Maps `device-reel`'s neutral shooting board (`reel-storyboard`) onto `@pmndre/brand`
+ * tokens (`Archivo` + `JetBrains Mono`, 3-value surface hierarchy + single `--brand`
+ * accent, crisp 1px hairlines, strictly zero gradients or drop shadows).
+ *
+ * Standard separation (mirroring Three-axis film separation):
+ * - `@pmndre/brand` owns typography, 3-value palette mapping, and Swiss grid skin.
+ * - `device-reel` owns the cinema/commercial schema, arrow grammar (Mark Simon),
+ *   overhead blocking inset (Steven D. Katz), and `reel-storyboard` generator.
+ */
+
+@import url("../tokens/pine.css");
+
+:root,
+[data-theme="dark"] {
+  --sb-page-bg: var(--sunk);
+  --sb-card-bg: var(--bg);
+  --sb-ink: var(--text);
+  --sb-ink-soft: var(--dim);
+  --sb-ink-faint: var(--faint);
+  --sb-line: var(--line);
+  --sb-guide: var(--guide);
+  --sb-hatch: var(--hatch-line);
+
+  /* Pixar 3-value tonal hierarchy mapped to `pmndre` flat surfaces */
+  --sb-val1: var(--sunk);
+  --sb-val2: var(--raised);
+  --sb-val2-soft: var(--surface);
+  --sb-val3: var(--bg);
+  --sb-val3-card: var(--raised);
+  --sb-val3-muted: var(--surface);
+
+  /* Single focal accent for active UI & Mark Simon interaction arrows */
+  --sb-accent: var(--brand);
+  --sb-accent-soft: rgba(93, 228, 199, 0.14);
+  --sb-badge-bg: rgba(23, 25, 34, 0.94);
+
+  --sb-sans: var(--sans);
+  --sb-mono: var(--mono);
+}
+
+[data-theme="light"] {
+  --sb-page-bg: var(--bg);
+  --sb-card-bg: #f6f6f4;
+  --sb-ink: var(--text);
+  --sb-ink-soft: var(--dim);
+  --sb-ink-faint: var(--faint);
+  --sb-line: var(--line);
+  --sb-guide: var(--guide);
+  --sb-hatch: var(--hatch-line);
+
+  --sb-val1: var(--sunk);
+  --sb-val2: var(--raised);
+  --sb-val2-soft: var(--sunk);
+  --sb-val3: #fafaf8;
+  --sb-val3-card: #ffffff;
+  --sb-val3-muted: #f2f2ef;
+
+  --sb-accent: var(--brand);
+  --sb-accent-soft: rgba(20, 150, 124, 0.13);
+  --sb-badge-bg: rgba(246, 246, 244, 0.95);
+
+  --sb-sans: var(--sans);
+  --sb-mono: var(--mono);
+}
+
+body {
+  padding: var(--p);
+}
+
+.sb-title {
+  font-weight: 700;
+  font-stretch: 96%;
+  letter-spacing: -0.025em;
+}
+
+.sb-kicker,
+.sb-field-label,
+.sb-panel-id,
+.sb-panel-tc,
+.sb-pill,
+.sb-footer {
+  font-family: var(--mono);
+}
+
+.sb-panel,
+.sb-pill {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.sb-header {
+  border-bottom: 1px solid var(--sb-line);
+}
+
+.sb-mark {
+  width: 30px;
+  height: 30px;
+}

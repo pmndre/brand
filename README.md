@@ -41,6 +41,7 @@ Round circle `1024×1024` SVGs and PNGs (`560×560` mark span on the `800×800` 
 - **Quiet motion** — cross-fade default, subtractive title cards.
 - **Directions & Looks** — visual systems under `directions/` (`swiss-flat`) compose with shared material/palette finishes under `looks/` (`slate`, `paper`, `basalt`, `alabaster`).
 - **Three-axis film separation** — `@pmndre/brand` exclusively owns the **Production Design / Lookdev** layer (set geometry, mineral materials, `mtb` palettes, sound, and per-look `lighting` compatibility allowlists), while generic **Lighting / Gaffer** and **Camera / Optics** primitives live in `device-reel`. This mirrors the cinema department split ([ASC](https://theasc.com/article/back-in-time-making-once-upon-a-time-in-hollywood)), isolated hardware-surface studio lighting ([Peter Belanger on Apple product photography](https://theverge.com/2013/5/8/4311868/the-illusion-of-simplicity-photographer-peter-belanger-on-shooting)), Pixar's separation of Lookdev, Layout, and reusable Lighting Kits ([Post Magazine](https://postmagazine.com/publications/2022/july-august-2022/disney-pixars-lightyear), [Production Designers Collective](https://productiondesignerscollective.org/how-do-you-define-production-design-for-animation)), and angle-of-incidence fundamentals (*Light: Science and Magic* by Hunter, Biver & Fuqua).
+- **Drawn storyboard (pre-production shooting board)** — following the same separation, `@pmndre/brand` owns the Swiss-flat visual shooting-board skin (`storyboard/storyboard.css`: `Archivo` + `JetBrains Mono`, 3-value `pmndre` surface hierarchy + single `--brand` focal accent, 1px hairlines, zero gradients), while `device-reel` (`reel-storyboard`) owns the cinema/commercial schema and vector generator grounded in Pixar/Disney Beat-to-Continuity Boards (*The Illusion of Life*), Mark Simon's two-system arrow grammar (*Storyboards: Motion in Art*), Steven D. Katz's top-down blocking diagrams (*Film Directing Shot by Shot*), and AICP 6-field commercial shooting boards.
 - **Muted sound** — low-pitched, damped, discreet felt cues (`<= 850 Hz` 4th-order LPF, `-22 dBFS` peak; never sharp, bright, clicky, or metallic).
 
 ## Art Directions
@@ -63,8 +64,9 @@ Default material, lighting, and palette finishes — consumers (e.g. `material-t
 ## Files
 
 ```text
-├── index.mjs       Zero-dependency ESM resolver (CARDS_DIR, listDirections, listLooks, resolveDirection, getAllowedLightingProfiles)
+├── index.mjs       Zero-dependency ESM resolver (CARDS_DIR, STORYBOARD_CSS, listDirections, listLooks, resolveDirection, getAllowedLightingProfiles)
 ├── cards/          Generic multi-format title card templates (intro, feature, outro, card-base.css)
+├── storyboard/     Swiss-flat pre-production shooting board skin (`storyboard.css`) for `device-reel`'s `reel-storyboard`
 ├── logos/          Verbatim 800×800 dark & light SVGs and PNGs (Pine, Pinecone, pmndre)
 ├── icons/          Canonical 1024×1024 SVG and PNG app icons (Pine, Pinecone)
 ├── avatars/        Round 1024×1024 SVG and PNG avatars (Pine, Pinecone, pmndre)

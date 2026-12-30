@@ -13,6 +13,8 @@ import {
 	ICONS_DIR,
 	AVATARS_DIR,
 	LOOKS_DIR,
+	STORYBOARD_DIR,
+	STORYBOARD_CSS,
 	getAllowedLightingProfiles,
 	getDefaultLightingProfile,
 	listDirections,
@@ -95,6 +97,11 @@ describe("pmndre/brand art directions and shared looks", () => {
 		assert.equal(FONTS_DIR, join(BRAND_ROOT, "fonts"));
 		assert.equal(ICONS_DIR, join(BRAND_ROOT, "icons"));
 		assert.equal(AVATARS_DIR, join(BRAND_ROOT, "avatars"));
+		assert.equal(STORYBOARD_DIR, join(BRAND_ROOT, "storyboard"));
+		assert.equal(STORYBOARD_CSS, join(STORYBOARD_DIR, "storyboard.css"));
+		assert.ok(existsSync(STORYBOARD_CSS), "missing storyboard/storyboard.css");
+		assert.match(readFileSync(STORYBOARD_CSS, "utf8"), /\.\.\/tokens\/pine\.css/);
+		assert.match(readFileSync(STORYBOARD_CSS, "utf8"), /--sb-accent:\s*var\(--brand\)/);
 
 		assert.deepEqual(
 			listDirections().map((d) => d.slug),
