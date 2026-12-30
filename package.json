@@ -7,6 +7,7 @@
   "exports": {
     ".": "./index.mjs",
     "./sound": "./sound/pine-sound.mjs",
+    "./storyboard/storyboard.css": "./storyboard/storyboard.css",
     "./tokens/pine.css": "./tokens/pine.css",
     "./tokens/pine.json": "./tokens/pine.json"
   },
